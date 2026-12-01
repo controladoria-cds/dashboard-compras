@@ -71,7 +71,7 @@ function ligarContratos(contratos, registros) {
 }
 
 async function iniciar() {
-  substituir(raiz.conteudo, esqueleto('Abrindo os dados do painel...'));
+  substituir(raiz.conteudo, esqueleto('Abrindo os dados do painel…'));
   // Qualquer erro até a primeira tela (dados, versão, desenho) vira aviso: senão o esqueleto ficava para sempre.
   try {
     const dados = await descompactar(document.getElementById('dados').textContent);
@@ -91,7 +91,7 @@ async function iniciar() {
     mostrarPeriodo(dados);
     nav.desenhar();
   } catch (erro) {
-    substituir(raiz.conteudo, el('div', { class: 'estado-vazio' }, `Não foi possível abrir os dados do painel (${erro?.message ?? erro}). Gere o painel de novo no app.`));
+    substituir(raiz.conteudo, el('div', { class: 'estado-vazio' }, `Não foi possível abrir os dados do painel (${erro?.message ?? erro}). Peça à equipe de Compras um painel atualizado.`));
   }
 }
 

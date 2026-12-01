@@ -437,7 +437,7 @@ test('SCs por Comprador (com período De/Até) e Saving', async ({ page }) => {
   const economia = page.locator('.tela > .cartoes > .cartao', { has: page.locator('.cartao-rotulo', { hasText: /^Economia$/ }) });
   await expect(economia.locator('.cartao-detalhe')).toHaveText(/R\$\s100,00/);
   await expect(valorDoCartao(page, '% Saving')).toHaveText('10,00%');
-  await verTabela(page, 'Economia por filial');
+  await verTabela(page, 'Saving por filial');
   await expect(page.getByRole('table', { name: 'Saving por filial' }).locator('tbody tr').first()).toContainText(FILIAL_B.nome.trim());
 });
 
@@ -709,6 +709,7 @@ test('configuração: exportar e importar o arquivo da equipe', async ({ page })
   const exportada = JSON.parse(await readFile(await download.path(), 'utf-8'));
   expect(exportada.filiais[0].regional).toBe('Regional Exportada');
   await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Descartar edições' }).click(); // há edição não salva: confirma no diálogo
   await expect(conteudo.getByText('Regional Exportada')).toHaveCount(0); // exportar não salva
 
   await page.getByRole('button', { name: 'Configuração' }).click();

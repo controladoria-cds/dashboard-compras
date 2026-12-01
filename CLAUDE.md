@@ -36,6 +36,7 @@ Status: fases 1 (leitor + regras), 2 (telas, filtros, memória local, configura�
 ## Arquivos na raiz
 | Arquivo | Conteúdo |
 |---|---|
+| `PRODUCT.md`, `DESIGN.md` | Contexto de produto e sistema visual (skill `impeccable`) |
 | `PROJETO.md` | Diagnóstico da planilha, erro encontrado, regras, decisões, telas, fases, perguntas |
 | `README.md` | Visão para quem usa e mapa das pastas |
 | `index.html`, `vite.config.js` (`base: './'`; `__VERSAO__` = data do build e commit, no rodapé dos diálogos), `package.json`, `playwright.config.js` | Entrada, build e e2e |

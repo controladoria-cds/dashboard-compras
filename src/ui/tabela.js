@@ -71,7 +71,7 @@ const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '
  */
 export function criarTabela(opcoes) {
   const {
-    colunas, titulo, porPagina = 50, pesquisa = true, nomeArquivo = 'tabela.csv', rodape, vazio = 'Nada para mostrar.',
+    colunas, titulo, porPagina = 50, pesquisa = true, nomeArquivo = 'tabela.csv', rodape, vazio = 'Nenhuma linha neste recorte.',
     aoClicarLinha, aoDuploClique, classeLinha, grupo, caberNaLargura = false, escolherColunas = false, xlsx, recolhida = false,
   } = opcoes;
   const pesquisaveis = exportaveis(colunas);

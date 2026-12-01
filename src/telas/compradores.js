@@ -67,11 +67,9 @@ export const corDoStatus = (s) => (s === OUTROS ? 'var(--serie-outros)' : corDoS
 const destacarPendente = (linha) => (linha.comprador === PENDENTE ? 'linha-destaque' : '');
 
 // Cor fixa por regional (a cor acompanha a regional, nunca a posição). Regional nova: cinza.
-const CORES_REGIONAL = ['Filiais Lili', 'Filiais Thayane', 'Filiais Vitor', 'Central Compras - Itajaí', 'Seara Matriz'];
-const corDaRegional = (r) => {
-  const i = CORES_REGIONAL.indexOf(r);
-  return i >= 0 ? `var(--serie-${i + 1})` : 'var(--serie-outros)';
-};
+// Itajaí usa --serie-8 (marrom): o âmbar, --serie-4, já é o de Em Cotação no gráfico de status.
+const CORES_REGIONAL = { 'Filiais Lili': 1, 'Filiais Thayane': 2, 'Filiais Vitor': 3, 'Central Compras - Itajaí': 8, 'Seara Matriz': 5 };
+const corDaRegional = (r) => (CORES_REGIONAL[r] ? `var(--serie-${CORES_REGIONAL[r]})` : 'var(--serie-outros)');
 
 export function telaCompradores(ctx) {
   const regs = recortarPeriodo(ctx.registros, periodo);

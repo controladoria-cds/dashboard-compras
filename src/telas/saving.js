@@ -46,7 +46,7 @@ export function telaSaving(ctx) {
   );
 
   const filiais = bloco(
-    { titulo: 'Economia por filial' },
+    { titulo: 'Saving por filial' },
     barras({
       itens: [...porFilial].sort((a, b) => b.economia - a.economia).map((g) => ({
         id: g.chave, rotulo: g.chave, valor: g.economia,
@@ -64,7 +64,7 @@ export function telaSaving(ctx) {
   );
 
   const meses = bloco(
-    { titulo: 'Economia por mês do pedido' },
+    { titulo: 'Saving por mês do pedido' },
     // Colunas, como Spend por mês: tempo da esquerda para a direita.
     porMes.length ? colunas({
       itens: porMes.map((g) => ({
@@ -103,6 +103,6 @@ export function telaSaving(ctx) {
   });
 
   // Filial e mês lado a lado na mesma altura; compradores na largura toda (antes ficava empilhado à direita
-  // e sobrava um buraco embaixo de "Economia por filial").
+  // e sobrava um buraco embaixo de "Saving por filial").
   return el('div', { class: 'tela' }, cartoes, comparacao, el('div', { class: 'grade-2 grade-esticada' }, filiais, meses), compradores);
 }

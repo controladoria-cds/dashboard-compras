@@ -24,6 +24,14 @@ function ligarFechamento() {
   document.addEventListener('pointerdown', (ev) => {
     if (abertoAtual && !abertoAtual.raiz.contains(ev.target)) fecharAberto();
   });
+  // Tab para fora da lista fecha. Só por teclado: o clique num rótulo da lista move o foco para um
+  // contêiner rolável de fora (relatedTarget) e fecharia a lista antes do clique valer.
+  let porTeclado = false;
+  document.addEventListener('keydown', (ev) => { porTeclado = ev.key === 'Tab'; }, true);
+  document.addEventListener('pointerdown', () => { porTeclado = false; }, true);
+  document.addEventListener('focusout', (ev) => {
+    if (porTeclado && abertoAtual && ev.relatedTarget && !abertoAtual.raiz.contains(ev.relatedTarget)) fecharAberto();
+  });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && abertoAtual) {
       const { botao } = abertoAtual;
@@ -53,7 +61,7 @@ export function listaDeMarcar({
   const idPainel = novoId('filtro');
   const valorBotao = el('span', { class: 'filtro-valor' });
   const botao = el('button', {
-    type: 'button', class: 'filtro-botao', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': idPainel,
+    type: 'button', class: 'filtro-botao', 'aria-expanded': 'false', 'aria-controls': idPainel,
   }, el('span', { class: 'filtro-nome' }, rotulo), valorBotao);
 
   // nenhum: "Todos" desmarcado e nada marcado ainda (só na lista; o filtro continua como estava).
@@ -164,7 +172,7 @@ export function filtroDePeriodo({ id = 'periodo', rotulo = 'Período', valor, re
   const idPainel = novoId('filtro');
   const valorBotao = el('span', { class: 'filtro-valor' });
   const botao = el('button', {
-    type: 'button', class: 'filtro-botao', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': idPainel,
+    type: 'button', class: 'filtro-botao', 'aria-expanded': 'false', 'aria-controls': idPainel,
   }, el('span', { class: 'filtro-nome' }, rotulo), valorBotao);
   const ativo = () => { const v = valor(); return Boolean(v.de || v.ate); };
   const textoAviso = el('p', { class: 'filtro-aviso', role: 'status' });

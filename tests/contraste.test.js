@@ -34,11 +34,13 @@ const texto = [
   ['accent-ink', 'accent'], ['danger-fg', 'danger-bg'], ['warning-fg', 'warning-bg'],
   ['success-fg', 'success-bg'], ['neutral-fg', 'neutral-bg'], ['linha-reg-fg', 'linha-reg-bg'],
 ];
+// Marcas de gráfico (barras, traço): 3:1 sobre a superfície (1.4.11).
+const marcas = [['serie-unica', 'surface'], ['grafico-selecionado', 'surface'], ['serie-8', 'surface']];
 const bordaDeCampo = [['control-border', 'surface'], ['control-border', 'surface-2'], ['control-border', 'bg']];
 
 for (const [tema, t] of Object.entries(temas)) {
-  test(`contraste no tema ${tema}: texto >= 4,5:1 e borda de campo >= 3:1`, () => {
-    for (const [pares, minimo] of [[texto, 4.5], [bordaDeCampo, 3]]) {
+  test(`contraste no tema ${tema}: texto >= 4,5:1, borda de campo e marcas de gráfico >= 3:1`, () => {
+    for (const [pares, minimo] of [[texto, 4.5], [bordaDeCampo, 3], [marcas, 3]]) {
       for (const [frente, fundo] of pares) {
         assert.ok(t[frente] && t[fundo], `token ausente: --${frente} ou --${fundo}`);
         const valor = contraste(t[frente], t[fundo]);

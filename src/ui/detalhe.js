@@ -10,7 +10,7 @@ let origemDoFoco = null;
 
 function obterPainel() {
   if (painel) return painel;
-  painel = el('aside', { class: 'detalhe-sc', hidden: true, tabindex: '-1' });
+  painel = el('aside', { class: 'detalhe-sc', hidden: true, tabindex: '-1', role: 'dialog' });
   document.body.append(painel);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !painel.hidden) fecharDetalhe(); });
   return painel;

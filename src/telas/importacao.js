@@ -54,7 +54,7 @@ export function caixasDeImportacao({ estado, aoImportar }) {
       caixa.dataset.estado = 'lendo';
       entrada.disabled = true;
       if (cancelar) cancelar.hidden = false;
-      status.textContent = `Lendo ${arquivo.name}...`;
+      status.textContent = `Lendo ${arquivo.name}…`;
       barra.hidden = false;
       barra.value = 0;
       try {
@@ -63,7 +63,7 @@ export function caixasDeImportacao({ estado, aoImportar }) {
           status.textContent = `${fase}: ${Math.round(fracao * 100)}%`;
         }, controle.signal);
         caixa.dataset.estado = 'ok';
-        status.textContent = `${situacaoDaBase(dados)} · ${(dados.meta.duracaoMs / 1000).toFixed(1)} s`;
+        status.textContent = `${situacaoDaBase(dados)} · ${(dados.meta.duracaoMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`;
       } catch (erro) {
         caixa.dataset.estado = 'erro';
         status.textContent = erro.message;

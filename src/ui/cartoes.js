@@ -85,7 +85,7 @@ export const pontos = (d) => `${(d * 100).toLocaleString('pt-BR', { maximumFract
 export const linhaDeCartoes = (...cartoes) => el('div', { class: 'cartoes' }, cartoes);
 
 /** Esqueleto da tela (cartões e dois blocos) enquanto os dados abrem. */
-export function esqueleto(texto = 'Carregando os dados...') {
+export function esqueleto(texto = 'Abrindo os dados…') {
   const peca = (classe) => el('div', { class: `esqueleto-peca ${classe}` });
   return el('div', { class: 'esqueleto', 'aria-busy': 'true' },
     el('p', { class: 'so-leitor', role: 'status' }, texto),
@@ -94,15 +94,14 @@ export function esqueleto(texto = 'Carregando os dados...') {
 }
 
 /**
- * Estado vazio: ícone, texto e, quando há filtros ativos, o botão "Limpar filtros"
+ * Estado vazio: texto e, quando há filtros ativos, o botão "Limpar filtros"
  * (ctx.limparFiltros vem da casca; null sem filtro ativo).
  */
-export function estadoVazio(texto, ctx = null, { icone = 'filtro', acao = null } = {}) {
+export function estadoVazio(texto, ctx = null, { acao = null } = {}) {
   const botao = acao ?? (ctx?.limparFiltros
     ? { rotulo: 'Limpar filtros', aoClicar: ctx.limparFiltros }
     : null);
   return el('div', { class: 'estado-vazio' },
-    el('span', { class: 'estado-vazio-icone' }, desenharIcone(icone, 22)),
     el('p', {}, texto),
     botao ? el('button', { type: 'button', class: 'botao botao-sec botao-pequeno', onclick: botao.aoClicar }, botao.rotulo) : null);
 }

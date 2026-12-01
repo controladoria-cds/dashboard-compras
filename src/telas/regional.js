@@ -125,9 +125,9 @@ export function telaRegional(ctx) {
 
   const faixas = porFaixaDeDias(abertos);
   const graficoFaixas = bloco(
-    { titulo: 'SCs em aberto por tempo', subtitulo: 'Dias úteis desde a criação. Clique numa faixa para filtrar a lista abaixo.' },
+    { titulo: 'SCs em aberto por tempo', subtitulo: 'Dias úteis desde a criação. Clique numa faixa para listar só as SCs dela abaixo.' },
     barras({
-      itens: faixas.map((f) => ({ id: f.id, rotulo: f.rotulo, valor: f.scs, detalhe: [{ valor: fmt.inteiro(f.itens), rotulo: 'itens' }] })),
+      itens: faixas.map((f) => ({ id: f.id, rotulo: f.rotulo, valor: f.scs, cor: f.id === 'mais30' ? 'var(--st-critico)' : null, detalhe: [{ valor: fmt.inteiro(f.itens), rotulo: 'itens' }] })),
       formato: fmt.inteiro,
       rotuloSerie: 'SCs',
       selecionado: local.faixa,

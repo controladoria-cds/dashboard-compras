@@ -65,8 +65,7 @@ function ofsPorFilial(regs, status) {
 
 export function telaEntrega(ctx) {
   if (!ctx.followUp) {
-    return estadoVazio('Sem a base Follow-Up. No app da equipe: "Atualizar bases", escolha o Follow-Up.xlsx (e gere o painel de novo).',
-      null, { icone: 'caminhao' });
+    return estadoVazio('Sem a base Follow-Up nesta versão. Importe o Follow-Up.xlsx em Atualizar bases; no painel, peça à equipe de Compras um painel novo.');
   }
   const regs = ctx.followUp;
   if (!regs.length) return estadoVazio('Nenhuma OF com os filtros atuais.', ctx);
@@ -85,7 +84,7 @@ export function telaEntrega(ctx) {
 
   const status = porStatus.map((s) => s.status);
   const grafico = bloco(
-    { titulo: 'OFs por status de entrega', subtitulo: 'OFs distintas. Clique numa barra para recortar a lista.',
+    { titulo: 'OFs por status de entrega', subtitulo: 'OFs distintas. Clique numa barra para ver só as OFs desse status.',
       ajuda: 'Uma OF com itens em status diferentes conta em cada um deles.' },
     barras({
       itens: porStatus.map((s) => ({ id: s.status, rotulo: s.status, valor: s.ofs, cor: corDe(s.status), detalhe: [{ valor: fmt.inteiro(s.itens), rotulo: 'itens' }] })),

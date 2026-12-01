@@ -59,7 +59,7 @@ button:disabled { cursor: default; }
   background: transparent; color: var(--text-muted); border: 1px solid var(--line); font-variant-numeric: tabular-nums;
 }
 /* Base com 2+ dias úteis (main.js / painel.js): o texto diz quanto, o amarelo reforça. */
-.selo.selo-alerta { background: var(--warning-bg); color: var(--warning-fg); font-weight: 600; }
+.selo.selo-alerta { background: transparent; color: #f0cf7e; border-color: #6b5f40; font-weight: 500; } /* topo é sempre escuro: âmbar claro, 11:1 sobre o azul-noite */
 .topo-acoes { grid-area: acoes; display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }
 /* Ações do topo no mesmo tamanho dos seletores de filtro (controles da página: 13 px, 28 px). */
 .topo-acoes .botao { height: var(--h-control-sm); font-size: var(--fs-sm); }

@@ -9,24 +9,26 @@ import { el } from './dom.js';
  * subtitulo: texto fraco ao lado do título. classeCabecalho: classe a mais do cabeçalho.
  * corpo: nós entre o cabeçalho e o rodapé. rodape: nós do rodapé (sem rodapé se null).
  * fecharNoEsc(dialogo): false mantém o diálogo aberto no Esc (ex.: Contratos com uma lista de marcar aberta,
- * que fecha primeiro). rotuloFechar: nome do ✕ para leitor de tela.
+ * que fecha primeiro). confirmarFechar(dialogo): false segura o fechamento por ✕ e Esc (ex.: Configuração com edições
+ * não salvas pergunta antes de descartar). rotuloFechar: nome do ✕ para leitor de tela.
  */
 export function abrirDialogo({
   id, titulo, subtitulo = null, classe = '', classeCabecalho = '', corpo = [], rodape = null,
-  fecharNoEsc = () => true, rotuloFechar = 'Fechar',
+  fecharNoEsc = () => true, confirmarFechar = () => true, rotuloFechar = 'Fechar',
 }) {
   const fechar = () => { dialogo.close(); dialogo.remove(); };
+  const tentarFechar = () => { if (confirmarFechar(dialogo)) fechar(); };
   const h2 = el('h2', { id }, titulo);
   // Tudo pelo el(): item null no corpo (parágrafo opcional) é pulado. O append nativo escreveria "null".
   const dialogo = el('dialog', { class: `dialogo ${classe}`.trim(), 'aria-labelledby': id },
     el('header', { class: `dialogo-cabecalho ${classeCabecalho}`.trim() },
       subtitulo === null ? h2 : el('div', { class: 'janela-titulo' }, h2, el('span', { class: 'texto-fraco' }, subtitulo)),
-      el('button', { type: 'button', class: 'botao botao-link', onclick: fechar, 'aria-label': rotuloFechar }, '✕')),
+      el('button', { type: 'button', class: 'botao botao-link', onclick: tentarFechar, 'aria-label': rotuloFechar }, '✕')),
     corpo,
     rodape ? el('footer', { class: 'dialogo-rodape' }, rodape) : null);
   dialogo.addEventListener('cancel', (ev) => {
     ev.preventDefault();
-    if (fecharNoEsc(dialogo)) fechar();
+    if (fecharNoEsc(dialogo)) tentarFechar();
   });
   document.body.append(dialogo);
   dialogo.showModal();

@@ -82,12 +82,13 @@
   --serie-5: #e87ba4;
   --serie-6: #008300;
   --serie-7: #6250d6;
+  --serie-8: #8a5a2b; /* regional Itajaí: o âmbar (--serie-4) era o mesmo de Em Cotação */
   --serie-outros: #9aa1ab;
-  --serie-unica: #2a78d6;
+  --serie-unica: #2c3f78; /* marinho da marca: a barra de uma série só não usa o azul padrão de biblioteca */
   --st-bom: #0ca30c;
   --st-critico: #d03b3b;
   --trilho: #eef0f3;
-  --grafico-selecionado: #1d5fb0;
+  --grafico-selecionado: #a8741a; /* latão escuro: barra selecionada */
 
   /* Cores da planilha antiga (formatação condicional das abas Status, Entrega, Regional e Saving;
      tema Office). Fundos de selo nas tabelas, iguais nos dois temas: a equipe reconhece pela cor.
@@ -170,12 +171,13 @@ html[data-theme="dark"] {
   --serie-5: #d55181;
   --serie-6: #008300;
   --serie-7: #9085e9;
+  --serie-8: #d9a07c;
   --serie-outros: #6b7280;
-  --serie-unica: #3987e5;
+  --serie-unica: #8ea2dc;
   --st-bom: #2bb52b;
   --st-critico: #e05252;
   --trilho: #282c34;
-  --grafico-selecionado: #6ea8f0;
+  --grafico-selecionado: #d9c08a;
 
   --graf-pedido: #199e70;
   --graf-pre-pedido: #9085e9;

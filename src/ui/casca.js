@@ -136,7 +136,7 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
     if (estado.registros && pesada(id)) {
       desenharAbas();
       desenharFiltros();
-      substituir(raiz.conteudo, esqueleto('Montando a tela...'));
+      substituir(raiz.conteudo, esqueleto('Abrindo a tela…'));
       depoisDePintar(desenharTela);
       return;
     }
@@ -237,7 +237,7 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
         guardarSelecao();
         desenharFiltros();
         desenharTela();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       },
     }));
     custo.set(tela.id, performance.now() - inicio);

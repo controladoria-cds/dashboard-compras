@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#161d33">
 <title>Painel de Compras</title>
 <script>
   // Tema antes do primeiro desenho: escolha salva (se o navegador deixar), senão o do sistema.
@@ -27,12 +28,12 @@
     <button type="button" id="acao-imprimir" class="botao botao-sec botao-icone" aria-label="Imprimir" title="Imprimir">Imprimir</button>
     <button type="button" id="acao-tema" class="botao botao-sec botao-icone" aria-pressed="false">Tema escuro</button>
   </div>
-  <nav id="abas" class="abas" role="tablist" aria-label="Telas"></nav>
+  <nav aria-label="Telas" style="display:contents"><div id="abas" class="abas" role="tablist"></div></nav>
 </header>
-<p id="aviso-quadro" class="aviso" hidden>Aberto dentro do SharePoint: aqui dá para consultar e usar "Copiar tabela". Para imprimir ou exportar para o Excel, use ⋯ › Baixar e abra o arquivo baixado.</p>
+<p id="aviso-quadro" class="aviso" hidden>Aberto dentro do SharePoint: aqui dá para consultar e usar “Copiar tabela”. Para imprimir ou exportar para o Excel, use ⋯ › Baixar e abra o arquivo baixado.</p>
 <div id="filtros" class="faixa-filtros" hidden></div>
 <p id="filtros-impressao" class="so-impressao"></p>
-<main id="conteudo" class="pagina" role="tabpanel" tabindex="-1"><div class="estado-vazio">Abrindo o painel...</div></main>
+<main class="pagina"><div id="conteudo" role="tabpanel" tabindex="-1" style="outline:none"><div class="estado-vazio">Abrindo o painel…</div></div></main>
 <script id="dados" type="text/plain">__DADOS_DO_PAINEL__</script>
 <script>/*JS*/</script>
 </body>

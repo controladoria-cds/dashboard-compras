@@ -50,7 +50,7 @@ const nav = criarNavegador({
   abaInicial: TELAS.some((t) => t.id === lerPreferencia('aba')) ? lerPreferencia('aba') : 'regional',
   aoTrocarAba: (id) => salvarPreferencia('aba', id),
   chaveFiltros: 'filtros',
-  telaVazia: () => (carregando ? esqueleto('Abrindo as bases salvas...') : el('div', { class: 'boas-vindas' },
+  telaVazia: () => (carregando ? esqueleto('Abrindo as bases salvas…') : el('div', { class: 'boas-vindas' },
     el('h2', {}, 'Importe as bases do ME'),
     el('p', { class: 'texto-fraco' },
       'Use o favorito do navegador para baixar as duas bases e escolha os arquivos abaixo. ',
@@ -135,7 +135,7 @@ async function gerarEBaixarPainel() {
   // O menu fecha no clique: o andamento aparece no próprio botão Exportar.
   botaoExportar.disabled = true;
   const textoAntes = botaoExportar.firstChild.textContent;
-  botaoExportar.firstChild.textContent = 'Gerando painel...';
+  botaoExportar.firstChild.textContent = 'Gerando painel…';
   try {
     const html = await gerarPainel({
       registros: estado.base.registros, followUp: estado.followUp?.registros ?? null, meta: estado.base.meta, hoje: estado.hoje,

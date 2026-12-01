@@ -11,7 +11,7 @@ export const NOME_ARQUIVO_CONFIG = 'configuracao-compras.json';
 
 const SECOES = [
   {
-    id: 'filiais', titulo: 'Filiais', ajuda: 'Código como vem do ME (sem ponto). Linhas de filiais fora desta lista são descartadas na importação: incluiu filial, use "Reimportar bases".',
+    id: 'filiais', titulo: 'Filiais', ajuda: 'Código como vem do ME (sem ponto). Linhas de filiais fora desta lista são descartadas na importação: incluiu filial, use “Reimportar bases”.',
     campos: [
       { id: 'codigo', rotulo: 'Código ME', largura: '8em' },
       { id: 'ajustada', rotulo: 'Filial', largura: '5em' },
@@ -23,7 +23,7 @@ const SECOES = [
     nova: () => ({ codigo: '', ajustada: '', nome: '', regional: '', descricao: '', aprovadorGA: '' }),
   },
   {
-    id: 'compradores', titulo: 'Compradores', ajuda: 'Nome completo depois de "FDS - " no "Selecionado por". Quem não está aqui aparece como "-".',
+    id: 'compradores', titulo: 'Compradores', ajuda: 'Nome completo depois de “FDS - ” no “Selecionado por”. Quem não está aqui aparece como “-”.',
     campos: [
       { id: 'nome', rotulo: 'Nome completo', largura: '20em' },
       { id: 'apelido', rotulo: 'Apelido', largura: '10em' },
@@ -71,7 +71,8 @@ function editorDeLista(secao, linhas) {
   const corpo = el('tbody');
   const desenhar = () => substituir(corpo, linhas.map((linha, i) => el('tr', {},
     secao.campos.map((c) => el('td', {}, el('input', {
-      class: 'campo', type: c.numero ? 'number' : 'text', value: linha[c.id] ?? '', style: { width: c.largura },
+      class: 'campo', type: c.numero ? 'number' : 'text', name: `${secao.id}-${i + 1}-${c.id}`, autocomplete: 'off', spellcheck: false,
+      ...(c.numero ? { inputmode: 'numeric' } : {}), value: linha[c.id] ?? '', style: { width: c.largura },
       'aria-label': `${secao.titulo}, linha ${i + 1}, ${c.rotulo}`,
       oninput: (ev) => { linha[c.id] = c.numero ? (ev.target.value === '' ? NaN : Number(ev.target.value)) : ev.target.value; },
     }))),
@@ -104,8 +105,9 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
   // Configuração salva antes do campo "Aprovador GA": mostra (e salva) o nome do padrão, que já vale no app.
   const padrao = new Map(CONFIG_PADRAO.filiais.map((f) => [normalizarCodigoFilial(f.codigo), f.aprovadorGA ?? '']));
   for (const f of rascunho.filiais) if (!('aprovadorGA' in f)) f.aprovadorGA = padrao.get(normalizarCodigoFilial(f.codigo)) ?? '';
-  const comoAbriu = JSON.stringify(rascunho);
-  const avisos = el('div', { class: 'config-avisos', role: 'alert' });
+  let comoAbriu = JSON.stringify(rascunho);
+  const avisos = el('div', { class: 'config-avisos', role: 'status' });
+  const erroEm = (...filhos) => substituir(avisos, el('div', { role: 'alert' }, filhos));
   const corpo = el('div', { class: 'dialogo-corpo' });
   const desenharCorpo = () => substituir(corpo, SECOES.map((s) => editorDeLista(s, rascunho[s.id])));
   desenharCorpo();
@@ -116,25 +118,39 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
       ev.target.value = '';
       if (!f) return;
       const lido = lerConfigExportada(await f.text());
-      if (lido.erros) { substituir(avisos, el('p', {}, `Não importado ("${f.name}"):`), el('ul', {}, lido.erros.map((e) => el('li', {}, e)))); return; }
+      if (lido.erros) { erroEm(el('p', {}, `Não importado (“${f.name}”):`), el('ul', {}, lido.erros.map((e) => el('li', {}, e)))); return; }
       rascunho.filiais = lido.config.filiais;
       rascunho.compradores = lido.config.compradores;
       desenharCorpo();
-      substituir(avisos, el('p', {}, `Importado de "${f.name}". Confira e clique em Salvar para usar.`));
+      substituir(avisos, el('p', {}, `Importado de “${f.name}”. Confira e clique em Salvar para usar.`));
     },
   });
 
   let fechar = () => {}; // do diálogo comum, aberto no fim
+  // Edições não salvas: pergunta dentro do próprio diálogo (Esc, ✕ e Cancelar). Sem mudança, fecha direto.
+  const confirmarDescarte = () => {
+    if (JSON.stringify(rascunho) === comoAbriu) return true;
+    const continuar = el('button', { type: 'button', class: 'botao botao-sec botao-pequeno', onclick: () => substituir(avisos) }, 'Continuar editando');
+    substituir(avisos, el('div', { role: 'alert' },
+      el('p', {}, 'Há edições não salvas. Descartar?'),
+      el('div', { class: 'linha' }, el('button', { type: 'button', class: 'botao botao-pequeno', onclick: () => fechar() }, 'Descartar edições'), continuar)));
+    continuar.focus();
+    return false;
+  };
   const salvar = () => {
     const erros = validarConfig(rascunho);
     if (erros.length) {
-      substituir(avisos, el('ul', {}, erros.map((e) => el('li', {}, e))));
+      erroEm(el('ul', {}, erros.map((e) => el('li', {}, e))));
       avisos.querySelector('li') && avisos.scrollIntoView({ block: 'nearest' });
       return;
     }
     const aviso = aoSalvar(copiar(rascunho));
+    if (aviso) { // aviso no próprio diálogo (sem window.alert): fica aberto até o usuário fechar
+      comoAbriu = JSON.stringify(rascunho);
+      substituir(avisos, el('p', {}, aviso));
+      return;
+    }
     fechar();
-    if (aviso) window.alert(aviso);
   };
 
   const botaoReimportar = aoReimportar ? el('button', {
@@ -142,14 +158,14 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
     title: temBase ? 'Salva as edições e lê a Base e o Follow-Up de novo dos mesmos arquivos (traz as linhas de filial nova)' : 'Importe a Base primeiro',
     onclick: async () => {
       const erros = validarConfig(rascunho);
-      if (erros.length) { substituir(avisos, el('ul', {}, erros.map((e) => el('li', {}, e)))); return; }
+      if (erros.length) { erroEm(el('ul', {}, erros.map((e) => el('li', {}, e)))); return; }
       // Só salva se mudou algo (sem edição, a configuração padrão continua padrão). O aviso de filial
       // nova não precisa: a reimportação traz as linhas.
-      if (JSON.stringify(rascunho) !== comoAbriu) aoSalvar(copiar(rascunho));
+      if (JSON.stringify(rascunho) !== comoAbriu) { aoSalvar(copiar(rascunho)); comoAbriu = JSON.stringify(rascunho); }
       botaoReimportar.disabled = true;
       const textoAntes = botaoReimportar.textContent;
-      botaoReimportar.textContent = 'Reimportando...';
-      substituir(avisos, el('p', {}, 'Lendo os arquivos...'));
+      botaoReimportar.textContent = 'Reimportando…';
+      substituir(avisos, el('p', {}, 'Lendo os arquivos…'));
       try {
         const linhas = await aoReimportar((texto) => substituir(avisos, el('p', {}, texto)));
         substituir(avisos, el('p', {}, 'Configuração salva e bases reimportadas:'), el('ul', {}, linhas.map((t) => el('li', {}, t))));
@@ -161,7 +177,7 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
   }, 'Reimportar bases') : null;
 
   ({ fechar } = abrirDialogo({
-    id: 'titulo-config', titulo: 'Configuração', classe: 'dialogo-largo', rotuloFechar: 'Fechar configuração',
+    id: 'titulo-config', titulo: 'Configuração', classe: 'dialogo-largo', rotuloFechar: 'Fechar configuração', confirmarFechar: confirmarDescarte,
     corpo: [el('p', { class: 'texto-fraco' },
       personalizada ? 'Usando configuração editada neste navegador. ' : 'Usando a configuração padrão (copiada da planilha antiga). ',
       'Vale a primeira linha que bate, como o PROCV. Fica salva só neste navegador.'), avisos, corpo],
@@ -171,8 +187,12 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
         onclick: () => {
           if (!window.confirm('Voltar para a configuração padrão? As edições deste navegador serão apagadas.')) return;
           const aviso = aoRestaurar();
-          fechar();
-          if (aviso) window.alert(aviso);
+          if (aviso) { // aviso no diálogo; as edições já foram descartadas
+            Object.assign(rascunho, copiar(CONFIG_PADRAO));
+            comoAbriu = JSON.stringify(rascunho);
+            desenharCorpo();
+            substituir(avisos, el('p', {}, aviso));
+          } else fechar();
         },
       }, 'Restaurar padrão'),
       el('button', {
@@ -183,7 +203,7 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
       arquivo,
       botaoReimportar,
       el('span', { class: 'espaco' }),
-      el('button', { type: 'button', class: 'botao botao-sec', onclick: () => fechar() }, 'Cancelar'),
+      el('button', { type: 'button', class: 'botao botao-sec', onclick: () => { if (confirmarDescarte()) fechar(); } }, 'Cancelar'),
       el('button', { type: 'button', class: 'botao', onclick: salvar }, 'Salvar'),
     ],
   }));

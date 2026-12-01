@@ -41,6 +41,7 @@
   background: var(--surface); color: var(--text); font-size: var(--fs-sm);
 }
 input[type="search"].campo { min-width: 220px; }
+.campo::placeholder { color: var(--text-muted); opacity: 1; }
 
 .chip {
   display: inline-flex; align-items: center; gap: var(--s1);
@@ -91,6 +92,10 @@ input[type="search"].campo { min-width: 220px; }
   margin-top: var(--s2); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 500; line-height: 1;
   color: var(--text-strong); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em;
 }
+/* Faixa do topo: o primeiro número lidera (44 px), os demais 30 px; o crítico em vermelho. */
+.tela > .cartoes > .cartao .cartao-valor { font-size: 30px; }
+.tela > .cartoes > .cartao:first-child .cartao-valor { font-size: 44px; }
+.cartao-critico .cartao-valor { color: var(--danger-fg); }
 /* Cartões dentro de um bloco (Comparação de períodos): número menor que o da faixa do topo. */
 .bloco .cartao-valor { font-size: 26px; }
 .bloco .cartao { padding: var(--s3) var(--s4); }
@@ -154,14 +159,14 @@ input[type="search"].campo { min-width: 220px; }
 .tabela-alternar { font-size: var(--fs-sm); }
 .tabela-alternar-seta { display: inline-block; width: 1em; }
 
-.estado-vazio, .boas-vindas {
+.boas-vindas {
   padding: var(--s6) var(--s5); text-align: center;
   background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--text-muted);
 }
-.estado-vazio { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
-.estado-vazio-icone {
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--surface-selected); color: var(--accent-text);
+/* Estado vazio: só texto sob uma régua, como os demais blocos. */
+.estado-vazio {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3);
+  padding: var(--s4) 0; border-top: 1px solid var(--line); color: var(--text-muted);
 }
 
 /* Painel lateral com o detalhe da SC (ui/detalhe.js). */
@@ -282,7 +287,7 @@ input[type="search"].campo { min-width: 220px; }
 /* Gráfico de barras horizontais (barras de 16 px, ponta arredondada, base reta) */
 .grafico-barras { display: flex; flex-direction: column; gap: 2px; }
 .gb-linha {
-  display: grid; grid-template-columns: minmax(90px, 28%) 1fr; align-items: center; gap: var(--s3);
+  display: grid; grid-template-columns: minmax(90px, min(28%, 24ch)) 1fr; align-items: center; gap: var(--s3);
   width: 100%; min-height: 28px; padding: 2px var(--s2);
   border: 0; border-radius: var(--r-sm); background: transparent; text-align: left; color: var(--text);
 }
@@ -569,3 +574,16 @@ body:has(.th-alca.arrastando) { cursor: col-resize; user-select: none; }
   list-style: none; margin: var(--s2) 0 0; padding: var(--s2) 0 0; border-top: 1px solid var(--line);
   width: 100%; text-align: left; font-size: var(--fs-xs); color: var(--text); display: flex; flex-direction: column; gap: 2px;
 }
+
+/* Celular: os quatro números em grade 2x2, mesmo filete em todos. */
+@media (max-width: 640px) {
+  .tela > .cartoes { grid-template-columns: 1fr 1fr; }
+  .tela > .cartoes > .cartao, .tela > .cartoes > .cartao:first-child { padding: var(--s3) var(--s3); border-left: 0; }
+  .tela > .cartoes > .cartao:nth-child(even) { border-left: 1px solid var(--line); }
+  .tela > .cartoes > .cartao:first-child .cartao-valor { font-size: 36px; }
+}
+/* Alto Contraste: a seleção por sombra some; o sublinhado a mantém. */
+@media (forced-colors: active) {
+  .aba[aria-selected="true"], .alternador-opcao[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+}
+.detalhe-sc, .dialogo { overscroll-behavior: contain; }
