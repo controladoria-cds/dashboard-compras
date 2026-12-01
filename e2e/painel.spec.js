@@ -106,8 +106,14 @@ test('painel no quadro isolado do SharePoint: aviso, sem Exportar Excel e sem im
   const host = await context.newPage();
   const erros = [];
   host.on('pageerror', (e) => erros.push(e.message));
-  await host.setContent('<iframe id="q" sandbox="allow-scripts" style="width:1200px;height:900px;border:0"></iframe>');
-  await host.locator('#q').evaluate((f, h) => { f.srcdoc = h; }, html);
+  // Hospedeiro e painel em URLs reais: setContent (about:blank) + srcdoc com sandbox derruba o Chrome (has_site_).
+  // O atributo sandbox continua valendo: o painel roda em origem opaca, como no SharePoint.
+  await context.route('**/host-frame.html', (r) => r.fulfill({
+    contentType: 'text/html',
+    body: '<iframe id="q" src="panel-frame.html" sandbox="allow-scripts" style="width:1200px;height:900px;border:0"></iframe>',
+  }));
+  await context.route('**/panel-frame.html', (r) => r.fulfill({ contentType: 'text/html', body: html }));
+  await host.goto('host-frame.html');
   const quadro = host.frameLocator('#q');
   await expect(quadro.getByRole('tab')).toHaveText(TELAS);
   await expect(cartao(quadro, 'SCs em aberto')).toHaveText('2');
