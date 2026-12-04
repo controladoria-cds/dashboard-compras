@@ -6,11 +6,14 @@ html {
   color: var(--text);
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--topo-fixo, 0px) + var(--s4)); /* Tab e âncoras não ficam sob o topo e os filtros fixos */
 }
 
 body { margin: 0; background: var(--bg); font-size: var(--fs-md); line-height: 1.45; }
 h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
 button, input, select, textarea { font: inherit; color: inherit; }
+button, a, label, select { touch-action: manipulation; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 [hidden] { display: none !important; }
@@ -59,12 +62,17 @@ button:disabled { cursor: default; }
   background: transparent; color: var(--text-muted); border: 1px solid var(--line); font-variant-numeric: tabular-nums;
 }
 /* Base com 2+ dias úteis (main.js / painel.js): o texto diz quanto, o amarelo reforça. */
+.topo .selo { border: 0; padding: 0; font-size: var(--fs-sm); } /* período como texto, sem moldura */
 .selo.selo-alerta { background: transparent; color: #f0cf7e; border-color: #6b5f40; font-weight: 500; } /* topo é sempre escuro: âmbar claro, 11:1 sobre o azul-noite */
 .topo-acoes { grid-area: acoes; display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }
 /* Ações do topo no mesmo tamanho dos seletores de filtro (controles da página: 13 px, 28 px). */
 .topo-acoes .botao { height: var(--h-control-sm); font-size: var(--fs-sm); }
 /* Botão só com ícone (Tema; Imprimir no painel): quadrado, nome no aria-label e no title. */
 .topo-acoes .botao-icone { width: var(--h-control-sm); padding: 0; }
+/* Uma ação principal (Atualizar bases, preenchido); as demais são texto, sem moldura repetida. */
+.topo-acoes .botao-sec { border-color: transparent; background: transparent; color: var(--text); }
+.topo-acoes .botao-sec:hover:not(:disabled) { color: var(--text-strong); background: var(--surface-hover); border-color: transparent; }
+.topo-acoes .botao-sec:disabled { color: var(--text-muted); }
 /* Janela estreita (notebook com duas janelas lado a lado, ~800-1100 px): as ações descem para uma
    linha própria, para o título e o período não quebrarem palavra a palavra. Não é layout de celular. */
 @media (max-width: 1100px) {
@@ -117,11 +125,12 @@ html.topo-compacto #periodo.selo-alerta[data-curto]::before { content: attr(data
 .pagina:focus { outline: none; }
 @media (max-width: 1500px) { .pagina { padding: var(--s4); } }
 
-.tela { display: flex; flex-direction: column; gap: var(--s6); }
-.grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s6); align-items: start; }
+/* Respiro de 44 px entre seções (ritmo maior que o espaço dentro do bloco). */
+.tela { display: flex; flex-direction: column; gap: 44px; }
+.grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px var(--s6); align-items: start; }
 .grade-2-3 { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-.grade-esticada { align-items: stretch; } /* blocos lado a lado com a mesma altura (Spend, Saving) */
-.pilha { display: flex; flex-direction: column; gap: var(--s6); min-width: 0; }
+.grade-esticada { align-items: start; } /* altura natural: sem vazio sob o bloco menor (Spend, Saving) */
+.pilha { display: flex; flex-direction: column; gap: 44px; min-width: 0; }
 
 @media (max-width: 1100px) {
   .grade-2 { grid-template-columns: minmax(0, 1fr); }

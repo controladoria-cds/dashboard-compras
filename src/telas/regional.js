@@ -161,7 +161,7 @@ export function telaRegional(ctx) {
     return lista;
   };
   const vazio = () => ([...local.status].some((s) => ehPendencia({ status: s }))
-    ? 'Nenhum item com esse recorte. Pendências ficam no comprador "Pendente" (o ME não preenche "Selecionado por"): confira o filtro Comprador.'
+    ? 'Nenhum item com esse recorte. Pendências ficam no comprador “Pendente” (o ME não preenche “Selecionado por”): confira o filtro Comprador.'
     : 'Nenhuma SC com esse recorte.');
 
   const soPendencias = () => local.status.size === statusPendencia.length && statusPendencia.every((s) => local.status.has(s));
@@ -245,15 +245,23 @@ export function telaRegional(ctx) {
       acoes: botaoTelaCheia,
       subtitulo: 'Itens agrupados por SC, da mais antiga para a mais nova.',
       ajuda: atendidasLigadas
-        ? 'Já atendeu? Clique no olho ou dê dois cliques na linha (fora do número da SC) para recolher a SC numa linha só (fica salvo neste navegador). Excel e "Copiar tabela" trazem um item por linha.'
-        : 'Excel e "Copiar tabela" trazem um item por linha.',
+        ? 'Já atendeu? Clique no olho ou dê dois cliques na linha (fora do número da SC) para recolher a SC numa linha só (fica salvo neste navegador). Excel e “Copiar tabela” trazem um item por linha.'
+        : 'Excel e “Copiar tabela” trazem um item por linha.',
     },
     recortes,
     tabela.elemento,
   );
 
+  // Tela cheia: o resto da página (topo, filtros, demais blocos) fica inerte, sem foco nem leitura por trás.
+  const inertar = (ligar) => {
+    for (const x of [document.querySelector('.topo'), document.getElementById('filtros'), ...(blocoLista.parentElement?.children ?? [])]) {
+      if (x && x !== blocoLista) x.inert = ligar;
+    }
+  };
   const aplicarTelaCheia = (ligar) => {
     telaCheia = ligar;
+    inertar(ligar);
+    if (ligar) queueMicrotask(() => { if (telaCheia) inertar(true); }); // 1º desenho: o bloco ainda não está na página
     blocoLista.classList.toggle('tela-cheia', ligar);
     botaoTelaCheia.textContent = ligar ? 'Sair da tela cheia' : 'Tela cheia';
     botaoTelaCheia.setAttribute('aria-pressed', String(ligar));
@@ -270,5 +278,6 @@ export function telaRegional(ctx) {
 /** Zera as seleções locais ao trocar de bases (o recorte de Status fica: é salvo no navegador). */
 export function reiniciarRegional() {
   telaCheia = false;
+  document.querySelectorAll('.topo, #filtros').forEach((x) => { x.inert = false; });
   local.faixa = null;
 }

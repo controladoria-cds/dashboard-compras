@@ -54,7 +54,8 @@ const iniciais = (nome) => {
 
 /** Filial na lista do comprador: "570 · Itajaí - HUB" (nome das bases ou o padrão); planilha no title. */
 const itemFilial = ([codigo, padrao, planilha], nomes) => el('li', { title: planilha },
-  el('span', { class: 'org-filial-codigo' }, codigo), ` · ${nomes.get(codigo) ?? padrao}`);
+  el('span', { class: 'org-filial-codigo', translate: 'no' }, codigo), ` · ${nomes.get(codigo) ?? padrao}`,
+  el('span', { class: 'so-leitor' }, `, ${planilha}`));
 
 /** Líder (tem equipe): cartão baixo, foto ao lado do nome, para a cadeia não ficar alta demais. */
 function cartaoPessoa({ nome, cargo, filiais, equipe }, nomes) {
@@ -64,7 +65,7 @@ function cartaoPessoa({ nome, cargo, filiais, equipe }, nomes) {
       ? el('img', { class: 'org-avatar org-foto', src: foto, alt: '', width: '64', height: '64' })
       : el('span', { class: 'org-avatar', 'aria-hidden': 'true' }, iniciais(nome)),
     el('div', { class: 'org-texto' },
-      el('strong', { class: 'org-nome' }, nome),
+      el('strong', { class: 'org-nome', translate: 'no' }, nome),
       el('span', { class: 'org-cargo' }, cargo)),
     filiais ? el('ul', { class: 'org-filiais', 'aria-label': `Filiais de ${nome}` }, filiais.map((f) => itemFilial(f, nomes))) : null);
 }
@@ -87,6 +88,6 @@ export function telaOrganograma(ctx) {
   const nomes = nomesDasFiliais(ctx?.registros);
   return el('div', { class: 'tela' }, bloco(
     { titulo: "Organograma Suprimentos CD's", subtitulo: 'Quem compra para cada filial. Código e nome da filial como nas outras telas; o nome completo aparece ao passar o mouse.' },
-    el('div', { class: 'org-arvore' }, el('ul', { class: 'org-nivel', 'aria-label': 'Organograma' }, ramo(ARVORE, nomes))),
+    el('div', { class: 'org-arvore', tabindex: '0', role: 'region', 'aria-label': 'Organograma' }, el('ul', { class: 'org-nivel' }, ramo(ARVORE, nomes))),
   ));
 }

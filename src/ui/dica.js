@@ -6,7 +6,7 @@ let caixa = null;
 
 function obterCaixa() {
   if (!caixa) {
-    caixa = el('div', { class: 'dica', role: 'tooltip', hidden: true });
+    caixa = el('div', { class: 'dica', role: 'tooltip', hidden: true, style: { left: '0', top: '0' } });
     document.body.append(caixa);
   }
   return caixa;
@@ -25,7 +25,7 @@ export function ligarDica(alvo, titulo, conteudo) {
   ]);
 }
 
-/** Dica só de texto (botão "?" de ajuda dos blocos). O mesmo texto vai no aria-label do botão. */
+/** Dica só de texto (botão "?" de ajuda dos blocos). O mesmo texto vai num span oculto ligado ao botão por aria-describedby (cartoes.js). */
 export function ligarDicaTexto(alvo, texto) {
   ligarCaixa(alvo, () => [el('div', { class: 'dica-texto' }, texto)]);
 }
@@ -33,14 +33,17 @@ export function ligarDicaTexto(alvo, texto) {
 function ligarCaixa(alvo, filhos) {
   const mostrar = (x, y) => {
     const c = obterCaixa();
-    substituir(c, ...filhos());
-    c.hidden = false;
+    // Só reconstrói o DOM quando o alvo muda (ou a dica estava escondida); no movimento só reposiciona.
+    if (c.hidden || c.alvoAtual !== alvo) {
+      substituir(c, ...filhos());
+      c.alvoAtual = alvo;
+      c.hidden = false;
+    }
     const larg = c.offsetWidth;
     const alt = c.offsetHeight;
     const esquerda = Math.min(Math.max(8, x + 14), window.innerWidth - larg - 8);
     const topo = y + 14 + alt > window.innerHeight ? y - alt - 10 : y + 14;
-    c.style.left = `${esquerda}px`;
-    c.style.top = `${Math.max(8, topo)}px`;
+    c.style.transform = `translate(${esquerda}px, ${Math.max(8, topo)}px)`;
   };
   const esconder = () => { if (caixa) caixa.hidden = true; };
   alvo.addEventListener('pointermove', (ev) => mostrar(ev.clientX, ev.clientY));

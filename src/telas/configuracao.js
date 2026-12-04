@@ -109,6 +109,24 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
   const avisos = el('div', { class: 'config-avisos', role: 'status' });
   const erroEm = (...filhos) => substituir(avisos, el('div', { role: 'alert' }, filhos));
   const corpo = el('div', { class: 'dialogo-corpo' });
+  // Mostra os erros e marca cada campo obrigatório vazio (aria-invalid + descrição); foca o primeiro.
+  const OBRIG = { filiais: ['codigo', 'ajustada'], compradores: ['nome', 'apelido'] };
+  const mostrarErros = (erros) => {
+    erroEm(el('ul', { id: 'config-erros' }, erros.map((e) => el('li', {}, e))));
+    let primeiro = null;
+    for (const campo of corpo.querySelectorAll('input[name]')) {
+      const [secao, linha, id] = campo.name.split('-');
+      const valor = rascunho[secao]?.[Number(linha) - 1]?.[id];
+      const vazio = id === 'codigo' ? !normalizarCodigoFilial(valor) : !String(valor ?? '').trim();
+      if (vazio && OBRIG[secao]?.includes(id)) {
+        campo.setAttribute('aria-invalid', 'true');
+        campo.setAttribute('aria-describedby', 'config-erros');
+        primeiro ??= campo;
+      } else { campo.removeAttribute('aria-invalid'); campo.removeAttribute('aria-describedby'); }
+    }
+    if (primeiro) primeiro.focus();
+    else avisos.scrollIntoView({ block: 'nearest' }); // ex.: código repetido: sem campo vazio para marcar
+  };
   const desenharCorpo = () => substituir(corpo, SECOES.map((s) => editorDeLista(s, rascunho[s.id])));
   desenharCorpo();
   const arquivo = el('input', {
@@ -127,6 +145,12 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
   });
 
   let fechar = () => {}; // do diálogo comum, aberto no fim
+  // Fechar a aba com edições não salvas pede confirmação; o listener sai no evento 'close' do diálogo (ligado no fim).
+  let dialogoAberto;
+  const avisarAoSair = (ev) => {
+    if (JSON.stringify(rascunho) !== comoAbriu) { ev.preventDefault(); ev.returnValue = ''; }
+  };
+  window.addEventListener('beforeunload', avisarAoSair);
   // Edições não salvas: pergunta dentro do próprio diálogo (Esc, ✕ e Cancelar). Sem mudança, fecha direto.
   const confirmarDescarte = () => {
     if (JSON.stringify(rascunho) === comoAbriu) return true;
@@ -140,8 +164,7 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
   const salvar = () => {
     const erros = validarConfig(rascunho);
     if (erros.length) {
-      erroEm(el('ul', {}, erros.map((e) => el('li', {}, e))));
-      avisos.querySelector('li') && avisos.scrollIntoView({ block: 'nearest' });
+      mostrarErros(erros);
       return;
     }
     const aviso = aoSalvar(copiar(rascunho));
@@ -158,7 +181,7 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
     title: temBase ? 'Salva as edições e lê a Base e o Follow-Up de novo dos mesmos arquivos (traz as linhas de filial nova)' : 'Importe a Base primeiro',
     onclick: async () => {
       const erros = validarConfig(rascunho);
-      if (erros.length) { erroEm(el('ul', {}, erros.map((e) => el('li', {}, e)))); return; }
+      if (erros.length) { mostrarErros(erros); return; }
       // Só salva se mudou algo (sem edição, a configuração padrão continua padrão). O aviso de filial
       // nova não precisa: a reimportação traz as linhas.
       if (JSON.stringify(rascunho) !== comoAbriu) { aoSalvar(copiar(rascunho)); comoAbriu = JSON.stringify(rascunho); }
@@ -176,7 +199,7 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
     },
   }, 'Reimportar bases') : null;
 
-  ({ fechar } = abrirDialogo({
+  ({ fechar, dialogo: dialogoAberto } = abrirDialogo({
     id: 'titulo-config', titulo: 'Configuração', classe: 'dialogo-largo', rotuloFechar: 'Fechar configuração', confirmarFechar: confirmarDescarte,
     corpo: [el('p', { class: 'texto-fraco' },
       personalizada ? 'Usando configuração editada neste navegador. ' : 'Usando a configuração padrão (copiada da planilha antiga). ',
@@ -198,8 +221,8 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
       el('button', {
         type: 'button', class: 'botao botao-sec', title: 'Baixa a configuração da tela (com as edições ainda não salvas) para passar à equipe',
         onclick: () => baixar(NOME_ARQUIVO_CONFIG, JSON.stringify(rascunho, null, 2), 'application/json;charset=utf-8'),
-      }, 'Exportar'),
-      el('button', { type: 'button', class: 'botao botao-sec', title: 'Carrega um arquivo exportado; confira e clique em Salvar', onclick: () => arquivo.click() }, 'Importar'),
+      }, 'Exportar configuração'),
+      el('button', { type: 'button', class: 'botao botao-sec', title: 'Carrega um arquivo exportado; confira e clique em Salvar', onclick: () => arquivo.click() }, 'Importar configuração'),
       arquivo,
       botaoReimportar,
       el('span', { class: 'espaco' }),
@@ -207,6 +230,7 @@ export function abrirConfiguracao({ config, personalizada, aoSalvar, aoRestaurar
       el('button', { type: 'button', class: 'botao', onclick: salvar }, 'Salvar'),
     ],
   }));
+  dialogoAberto.addEventListener('close', () => window.removeEventListener('beforeunload', avisarAoSair), { once: true });
 }
 
 export { CONFIG_PADRAO };

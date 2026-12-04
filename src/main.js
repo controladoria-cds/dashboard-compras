@@ -88,7 +88,8 @@ function desenharPeriodo() {
   const atraso = diasDesdeABase(g.execucao, estado.hoje);
   const antiga = atraso >= BASE_ANTIGA_DIAS;
   if (antiga) partes.push(`${atraso} dias úteis atrás: atualize as bases`);
-  raiz.periodo.textContent = partes.join(' · ');
+  const texto = partes.join(' · ');
+  if (raiz.periodo.textContent !== texto) raiz.periodo.textContent = texto;
   raiz.periodo.classList.toggle('selo-alerta', antiga);
   // Topo compacto (ao rolar): só o aviso curto, para as abas caberem (base.css).
   raiz.periodo.dataset.curto = antiga ? `Base de ${atraso} dias úteis atrás` : '';
@@ -101,6 +102,10 @@ function desenharTudo() {
   desenharPeriodo();
   botaoPainel.disabled = !estado.base;
   botaoContratos.disabled = !estado.contratos;
+  // Motivo do botão desligado, para leitor de tela (o title não aparece no toque).
+  for (const [botao, ligado, motivo] of [[botaoPainel, estado.base, 'motivo-painel'], [botaoContratos, estado.contratos, 'motivo-contratos']]) {
+    if (ligado) botao.removeAttribute('aria-describedby'); else botao.setAttribute('aria-describedby', motivo);
+  }
   botaoContratos.title = estado.contratos ? 'Abre a planilha de contratos numa janela separada' : 'Importe a planilha de contratos em Atualizar bases';
   nav.desenhar();
 }
@@ -126,8 +131,8 @@ function abrirImportacao() {
 }
 
 const tamanho = (bytes) => (bytes >= 1048576
-  ? `${(bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
-  : `${Math.ceil(bytes / 1024).toLocaleString('pt-BR')} KB`);
+  ? `${(bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}\u00A0MB`
+  : `${Math.ceil(bytes / 1024).toLocaleString('pt-BR')}\u00A0KB`);
 
 async function gerarEBaixarPainel() {
   if (!estado.base) return;
@@ -159,7 +164,9 @@ async function gerarEBaixarPainel() {
       ],
     });
   } catch (erro) {
-    abrirDialogo({ id: 'titulo-painel', titulo: 'Não foi possível gerar o painel', corpo: [el('p', {}, erro.message)] });
+    const msg = erro.message.replace(/[.!?]?$/, '.');
+    const orienta = /em andamento|escolha|Avise|build:painel/.test(msg);
+    abrirDialogo({ id: 'titulo-painel', titulo: 'Não foi possível gerar o painel', corpo: [el('p', {}, orienta ? msg : `${msg} Tente gerar de novo; se repetir, importe as bases outra vez.`)] });
   } finally {
     botaoExportar.firstChild.textContent = textoAntes;
     botaoExportar.disabled = false;

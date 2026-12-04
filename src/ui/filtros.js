@@ -82,6 +82,7 @@ export function listaDeMarcar({
   }, '×') : null;
   const mostrar = () => {
     valorBotao.textContent = resumo();
+    valorBotao.title = valorBotao.textContent; // texto inteiro quando o botão corta com reticências
     botao.classList.toggle('ativo', selecionados.size > 0 || nenhum);
     if (botaoLimpar) botaoLimpar.hidden = selecionados.size === 0;
   };
@@ -137,7 +138,7 @@ export function listaDeMarcar({
 
   const painel = el('div', { class: 'filtro-painel', id: idPainel, hidden: true },
     valores.length > 8 ? el('input', {
-      type: 'search', class: 'campo', placeholder: `Procurar ${rotulo.toLowerCase()}`,
+      type: 'search', name: `procurar-${id}`, autocomplete: 'off', spellcheck: 'false', class: 'campo', placeholder: `Procurar ${rotulo.toLowerCase()}`,
       'aria-label': `Procurar ${rotulo}`, oninput: (ev) => { termo = ev.target.value; desenharLista(); },
     }) : null,
     lista);
@@ -178,7 +179,7 @@ export function filtroDePeriodo({ id = 'periodo', rotulo = 'Período', valor, re
   const textoAviso = el('p', { class: 'filtro-aviso', role: 'status' });
   const campo = (chave, nome, descricao) => el('label', { class: 'filtro-data' }, nome,
     el('input', {
-      type: 'date', class: 'campo', value: valor()[chave], min, max, 'aria-label': `${rotulo}: ${descricao}`,
+      type: 'date', name: `${id}-${chave}`, autocomplete: 'off', class: 'campo', value: valor()[chave], min, max, 'aria-label': `${rotulo}: ${descricao}`,
       onchange: (ev) => { aoMudar({ ...valor(), [chave]: ev.target.value }); mostrar(); },
     }));
   const campoDe = campo('de', 'De', 'data inicial');
@@ -189,6 +190,7 @@ export function filtroDePeriodo({ id = 'periodo', rotulo = 'Período', valor, re
   }, '×');
   function mostrar() {
     valorBotao.textContent = resumo() ?? 'Todos';
+    valorBotao.title = valorBotao.textContent;
     botao.classList.toggle('ativo', ativo());
     botaoLimpar.hidden = !ativo();
     campoDe.querySelector('input').value = valor().de;
@@ -225,7 +227,7 @@ export function barraDeFiltros({ tela, selecao, opcoes, aoMudar, aoLimpar, extra
 
   const limpar = el('button', { type: 'button', class: 'botao botao-link', onclick: aoLimpar }, 'Limpar filtros');
   // "Filtros (2)": quantos filtros desta tela estão ativos (pedido da equipe, 17/11/2026).
-  const contagem = el('span', { class: 'filtro-contagem' });
+  const contagem = el('span', { class: 'filtro-contagem', role: 'img' });
   const atualizarLimpar = () => {
     const ativos = visiveis.filter((f) => atual[f.id].size).length;
     limpar.hidden = !ativos;

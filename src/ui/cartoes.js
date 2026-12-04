@@ -1,5 +1,5 @@
 // Cartões de indicador (stat tiles): rótulo, valor e detalhe.
-import { el, icone as desenharIcone } from './dom.js';
+import { el, novoId, icone as desenharIcone } from './dom.js';
 import { ligarDicaTexto } from './dica.js';
 
 /**
@@ -113,8 +113,11 @@ export function estadoVazio(texto, ctx = null, { acao = null } = {}) {
 export function bloco({ titulo, subtitulo = null, ajuda = null, classe = '', acoes = null }, ...conteudo) {
   let botaoAjuda = null;
   if (ajuda) {
-    botaoAjuda = el('button', { type: 'button', class: 'botao-ajuda', 'aria-label': `Ajuda: ${ajuda}` }, '?');
-    ligarDicaTexto(botaoAjuda, ajuda);
+    const idAjuda = novoId('ajuda');
+    const botao = el('button', { type: 'button', class: 'botao-ajuda', 'aria-label': `Ajuda: ${titulo}`, 'aria-describedby': idAjuda }, '?');
+    ligarDicaTexto(botao, ajuda);
+    // hidden: fora do fluxo de leitura; o aria-describedby ainda lê o texto ao focar o botão.
+    botaoAjuda = [botao, el('span', { id: idAjuda, hidden: true }, ajuda)];
   }
   return el('section', { class: `bloco ${classe}`.trim() },
     el('header', { class: 'bloco-cabecalho' },

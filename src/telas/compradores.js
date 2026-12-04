@@ -55,7 +55,7 @@ export function filtrosCompradores({ registros, redesenhar }) {
     min: datas.length ? paraCampo(Math.min(...datas)) : null,
     max: datas.length ? paraCampo(Math.max(...datas)) : null,
     nota: 'SCs pela criação da SC; pré-pedidos pela criação do pré-pedido.',
-    aviso: () => (periodo.de !== null && periodo.ate !== null && periodo.de > periodo.ate ? '"De" depois de "Até": nenhuma SC no período.' : null),
+    aviso: () => (periodo.de !== null && periodo.ate !== null && periodo.de > periodo.ate ? '“De” depois de “Até”: nenhuma SC no período.' : null),
     aoMudar: ({ de, ate }) => { periodo.de = doCampo(de); periodo.ate = doCampo(ate); guardarPeriodo(); redesenhar(); },
   })];
 }
@@ -95,7 +95,7 @@ export function telaCompradores(ctx) {
     cartao({ icone: 'documento', rotulo: 'SCs no período', valor: fmt.inteiro(porStatus.totalGeral), detalhe: `${descreverPeriodo() ? `Criadas ${descreverPeriodo()}. ` : ''}${fmt.qtd(porStatus.linhas.length, 'comprador', 'compradores')} (inclui "-" e Pendente)` }),
     cartao({
       icone: 'usuario', rotulo: 'SCs sem comprador (Pendente)', valor: fmt.inteiro(pendente?.total ?? 0), tom: pendente?.total ? 'alerta' : null,
-      detalhe: 'Itens sem "Selecionado por" no ME',
+      detalhe: 'Itens sem “Selecionado por” no ME',
     }),
     cartao({
       icone: 'alerta', rotulo: 'Itens em aberto fora do prazo', valor: fmt.inteiro(aberto.fora), tom: aberto.fora ? 'critico' : null,
@@ -131,7 +131,7 @@ export function telaCompradores(ctx) {
 
   const prePedidos = bloco(
     { titulo: 'Pré-pedidos por comprador e regional', subtitulo: 'QTD Pré-Pedido da planilha: números de pré-pedido distintos.',
-      ajuda: 'Como na planilha: só os compradores do de-para ("-" e Pendente ficam de fora) e as SCs sem pré-pedido contam como 1 em cada grupo. O número ao lado da barra é o total do comprador: um pré-pedido em duas regionais conta uma vez. Com período, conta os pré-pedidos criados nas datas (pela data do pré-pedido, não da SC); aí a SC sem pré-pedido não entra.' },
+      ajuda: 'Como na planilha: só os compradores do de-para (“-” e Pendente ficam de fora) e as SCs sem pré-pedido contam como 1 em cada grupo. O número ao lado da barra é o total do comprador: um pré-pedido em duas regionais conta uma vez. Com período, conta os pré-pedidos criados nas datas (pela data do pré-pedido, não da SC); aí a SC sem pré-pedido não entra.' },
     pre.linhas.length ? barrasEmpilhadas({
       series: pre.regionais.map((r) => ({ id: r, rotulo: r, cor: corDaRegional(r) })),
       categorias: pre.linhas.map((l) => ({ rotulo: l.comprador, partes: l.porRegional, total: l.total })),

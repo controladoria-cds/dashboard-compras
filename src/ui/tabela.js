@@ -69,6 +69,8 @@ const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '
  * do botão "Ver tabela (N linhas)", para a tela não ficar longa. Aberta ou fechada fica lembrada neste
  * navegador por `nomeArquivo` (preferência `tabelas-abertas`).
  */
+const COLUNAS_DE_CODIGO = new Set(['sc', 'of', 'filial', 'codigo']);
+
 export function criarTabela(opcoes) {
   const {
     colunas, titulo, porPagina = 50, pesquisa = true, nomeArquivo = 'tabela.csv', rodape, vazio = 'Nenhuma linha neste recorte.',
@@ -80,10 +82,16 @@ export function criarTabela(opcoes) {
   const estado = { linhas: opcoes.linhas ?? [], termo: '', pagina: 0, ordem: opcoes.ordem ?? null };
 
   const idPesquisa = novoId('pesq');
+  let relogioBusca;
   const campoPesquisa = pesquisa ? el('input', {
-    type: 'search', id: idPesquisa, class: 'campo', placeholder: 'Pesquisar na tabela',
-    'aria-label': `Pesquisar em ${titulo}`,
-    oninput: (ev) => { estado.termo = normalizar(ev.target.value); estado.pagina = 0; render(); },
+    type: 'search', id: idPesquisa, name: idPesquisa, class: 'campo', placeholder: 'Pesquisar na tabela…',
+    autocomplete: 'off', spellcheck: 'false', 'aria-label': `Pesquisar em ${titulo}`,
+    // Espera ~150 ms parado: tabela grande não refaz a conta a cada tecla.
+    oninput: (ev) => {
+      const valor = ev.target.value;
+      clearTimeout(relogioBusca);
+      relogioBusca = setTimeout(() => { estado.termo = normalizar(valor); estado.pagina = 0; render(); }, 150);
+    },
   }) : null;
   const contagem = el('span', { class: 'tabela-contagem', 'aria-live': 'polite' });
   // Ações da barra (18/11/2026): uma ação à vista ("Excel"; onde não há download, "Copiar tabela") e o
@@ -91,7 +99,15 @@ export function criarTabela(opcoes) {
   // de texto repetidos em toda tabela. O aviso de "Copiado" fica num status ao lado.
   // nomeArquivo segue terminando em .csv: é a chave das larguras e colunas salvas no navegador.
   const aviso = el('span', { class: 'tabela-aviso', role: 'status' });
+  /** Aplica já o termo digitado (o debounce pode ainda não ter rodado) antes de copiar/exportar. */
+  function aplicarBuscaPendente() {
+    if (!campoPesquisa) return;
+    clearTimeout(relogioBusca);
+    const termo = normalizar(campoPesquisa.value);
+    if (termo !== estado.termo) { estado.termo = termo; estado.pagina = 0; render(); }
+  }
   async function copiar() {
+    aplicarBuscaPendente();
     const ok = await copiarTexto(gerarTsv(colunas, linhasVisiveis()));
     aviso.textContent = ok ? 'Copiado: cole no Excel' : 'Não foi possível copiar';
     clearTimeout(aviso.relogio);
@@ -101,6 +117,7 @@ export function criarTabela(opcoes) {
   const botaoExcel = podeExportar() ? el('button', {
     type: 'button', class: 'botao botao-sec botao-pequeno', 'aria-label': 'Exportar Excel', title: 'Baixa as linhas filtradas numa planilha do Excel',
     onclick: async () => {
+      aplicarBuscaPendente();
       botaoExcel.disabled = true;
       try {
         const planilha = await gerarXlsx(colunas, linhasVisiveis(), { aba: xlsx ?? titulo });
@@ -138,7 +155,7 @@ export function criarTabela(opcoes) {
   const encolhivel = (c) => !c.fixa && c.id !== larguras.ultimaAjustada() && (larguras.larguras.has(c.id)
     || /texto-(longo|medio)/.test((estado.linhas[0] && c.classe?.(estado.linhas[0])) || ''));
   const ajuste = criarAjuste({
-    ativo: caberNaLargura, colunas, idTabela, indice, tabela, cabeca, visivel: (c) => !ocultas.oculta(c.id), encolhivel,
+    ativo: caberNaLargura, colunas, idTabela, indice, tabela, cabeca, visivel: (c) => !ocultas.oculta(c.id), encolhivel, titulo,
   });
 
   // Resultado da pesquisa + ordem guardado: trocar de página, Copiar e Excel não refazem a conta.
@@ -209,6 +226,7 @@ export function criarTabela(opcoes) {
       // Célula cortada com reticências: o texto inteiro aparece ao passar o mouse.
       title: /texto-(longo|medio)/.test(classe) ? textoDaCelula(c, l) || null : null,
       'data-sem-duplo-clique': c.semDuploClique || null,
+      translate: COLUNAS_DE_CODIGO.has(c.id) ? 'no' : null, // SC, OF e filial: o tradutor do navegador não mexe
     }, oculta ? '' : (c.exibir ? c.exibir(l) : (textoDaCelula(c, l) || '-')));
   }
 
@@ -233,6 +251,23 @@ export function criarTabela(opcoes) {
         ].join(' ').trim() || null,
         // Clique em botão/link/campo da linha (olho, copiar) ou na coluna semDuploClique (SC) não conta como clique na linha.
         onclick: aoClicarLinha ? (e) => { if (!e.target.closest('button, a, input, [data-sem-duplo-clique]')) aoClicarLinha(l); } : null,
+        // Teclado: tabindex móvel (só uma linha na ordem de Tab; setas trocam); Enter/Espaço na própria linha = clique.
+        tabindex: aoClicarLinha ? (ig === 0 && i === 0 ? '0' : '-1') : null,
+        onkeydown: aoClicarLinha ? (e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const outra = e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling;
+            if (!outra?.classList.contains('clicavel')) return;
+            e.preventDefault();
+            e.currentTarget.tabIndex = -1;
+            outra.tabIndex = 0;
+            outra.focus();
+            return;
+          }
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          aoClicarLinha(l);
+        } : null,
         ondblclick: aoDuploClique ? (e) => { if (!e.target.closest('button, a, input, [data-sem-duplo-clique]')) aoDuploClique(l); } : null,
       }, colunas.map((c) => (rec && !(grupo.colunasRecolhido ?? grupo.colunas).includes(c.id)
         ? el('td', { class: classeColuna(c) })
@@ -252,13 +287,13 @@ export function criarTabela(opcoes) {
       contagem.textContent = `${plural(grupos.length, grupo.nome)}${textoRecolhidos}, ${plural(linhas.length, ['item', 'itens'])}${total}`;
     } else {
       contagem.textContent = filtrado
-        ? `${linhas.length} de ${plural(estado.linhas.length, NOME_LINHA)}`
+        ? `${linhas.length.toLocaleString('pt-BR')} de ${plural(estado.linhas.length, NOME_LINHA)}`
         : plural(linhas.length, NOME_LINHA);
     }
 
     desenharPaginacao(paginacao, {
       pagina: estado.pagina, paginas,
-      texto: `${inicio + 1}–${Math.min(inicio + porPagina, grupos.length)} de ${grupo ? plural(grupos.length, grupo.nome) : grupos.length}`,
+      texto: `${(inicio + 1).toLocaleString('pt-BR')}–${Math.min(inicio + porPagina, grupos.length).toLocaleString('pt-BR')} de ${grupo ? plural(grupos.length, grupo.nome) : grupos.length.toLocaleString('pt-BR')}`,
       irPara: (p) => { estado.pagina = p; render(); },
     });
     ajuste.pedir();

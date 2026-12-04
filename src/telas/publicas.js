@@ -11,7 +11,8 @@ import { telaOrganograma } from './organograma.js';
 
 export const TELAS_PUBLICAS = [
   { id: 'status', rotulo: 'Status', desenhar: telaStatus },
-  { id: 'entrega', rotulo: 'Entrega', desenhar: telaEntrega },
+  // Sem Follow-Up não há o que filtrar: a faixa some e a tela só avisa.
+  { id: 'entrega', rotulo: 'Entrega', desenhar: telaEntrega, semFiltros: (e) => !e.followUp },
   { id: 'regional', rotulo: 'Regional', desenhar: telaRegional },
   { id: 'spend', rotulo: 'Spend', desenhar: telaSpend },
   { id: 'saving', rotulo: 'Saving', desenhar: telaSaving },

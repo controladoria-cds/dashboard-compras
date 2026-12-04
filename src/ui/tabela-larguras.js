@@ -37,7 +37,7 @@ export function criarLarguras({ colunas, idTabela, indice, nomeArquivo, cabeca, 
   function mudar(c, px) {
     ultimaAjustada = px === null ? null : c.id;
     if (px === null) larguras.delete(c.id);
-    else larguras.set(c.id, Math.max(MIN_LARGURA, Math.round(px)));
+    else larguras.set(c.id, Math.min(1000, Math.max(MIN_LARGURA, Math.round(px)))); // 1000 = aria-valuemax da alça
     aplicar();
   }
 
@@ -67,18 +67,22 @@ export function criarLarguras({ colunas, idTabela, indice, nomeArquivo, cabeca, 
   function alca(c) {
     const th = () => elemento.parentElement;
     const atual = () => larguras.get(c.id) ?? th().getBoundingClientRect().width;
+    const sincronizar = () => elemento.setAttribute('aria-valuenow', String(Math.round(atual())));
     const elemento = el('span', {
       class: 'th-alca', role: 'separator', 'aria-orientation': 'vertical', tabindex: '0',
+      'aria-valuemin': String(MIN_LARGURA), 'aria-valuemax': '1000',
       'aria-label': `Largura da coluna ${c.rotulo}: arraste ou use as setas; dois cliques ajustam ao conteúdo`,
       title: 'Arraste para mudar a largura. Dois cliques: ajusta ao conteúdo.',
+      onfocus: () => sincronizar(),
       onclick: (ev) => ev.stopPropagation(),
-      ondblclick: (ev) => { ev.stopPropagation(); mudar(c, larguraDoConteudo(c)); guardar(); },
+      ondblclick: (ev) => { ev.stopPropagation(); mudar(c, larguraDoConteudo(c)); guardar(); sincronizar(); },
       onkeydown: (ev) => {
         if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
         ev.preventDefault();
         const passo = (ev.shiftKey ? 50 : 10) * (ev.key === 'ArrowLeft' ? -1 : 1);
         mudar(c, atual() + passo);
         guardar();
+        sincronizar();
       },
       onpointerdown: (ev) => {
         if (ev.button !== 0) return;
@@ -88,7 +92,7 @@ export function criarLarguras({ colunas, idTabela, indice, nomeArquivo, cabeca, 
         const inicioL = atual();
         elemento.setPointerCapture(ev.pointerId);
         elemento.classList.add('arrastando');
-        const mover = (e) => mudar(c, inicioL + e.clientX - inicioX);
+        const mover = (e) => { mudar(c, inicioL + e.clientX - inicioX); sincronizar(); };
         const soltar = () => {
           elemento.removeEventListener('pointermove', mover);
           elemento.classList.remove('arrastando');
@@ -99,6 +103,7 @@ export function criarLarguras({ colunas, idTabela, indice, nomeArquivo, cabeca, 
         elemento.addEventListener('pointercancel', soltar, { once: true });
       },
     });
+    if (larguras.has(c.id)) sincronizar(); // largura salva: valor já na criação (as demais, no foco)
     return elemento;
   }
 
@@ -117,16 +122,21 @@ export function criarLarguras({ colunas, idTabela, indice, nomeArquivo, cabeca, 
  * (ResizeObserver) e quando a tabela pede (`pedir`). Inativo: `pedir` não faz nada.
  * Devolve { rolagem (div em volta da tabela), estilo (<style>, depois das larguras salvas), pedir() }.
  */
-export function criarAjuste({ ativo, colunas, idTabela, indice, tabela, cabeca, visivel, encolhivel }) {
-  const rolagem = el('div', { class: 'tabela-rolagem' }, tabela);
+export function criarAjuste({ ativo, colunas, idTabela, indice, tabela, cabeca, visivel, encolhivel, titulo = 'Tabela' }) {
+  const rolagem = el('div', { class: 'tabela-rolagem', tabindex: '0', role: 'region', 'aria-label': titulo || 'Tabela' }, tabela);
   const estilo = el('style');
   let pendente = false;
 
   function pedir() {
-    if (!ativo || pendente) return;
+    if (pendente) return;
     pendente = true;
     // Microtarefa: roda depois de a tela pôr a tabela no documento (e funciona com a aba em segundo plano).
-    queueMicrotask(() => { pendente = false; caber(); });
+    queueMicrotask(() => {
+      pendente = false;
+      if (ativo) caber();
+      // Só entra na ordem de Tab se rola (teclado precisa rolar); sem rolagem seria parada inútil.
+      rolagem.tabIndex = (rolagem.scrollHeight > rolagem.clientHeight || rolagem.scrollWidth > rolagem.clientWidth) ? 0 : -1;
+    });
   }
 
   /** Mede as colunas sem ajuste; se passam da área, encolhe as de texto na proporção. */

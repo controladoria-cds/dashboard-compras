@@ -49,6 +49,7 @@ input[type="search"].campo { min-width: 220px; }
   border: 1px solid var(--line-strong); border-radius: var(--r-sm);
   background: var(--surface-selected); color: var(--accent-text); font-size: var(--fs-sm); font-weight: 600;
 }
+.chip:hover { background: var(--surface-hover); border-color: var(--control-border); }
 
 .grupo-alternador { display: inline-flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
 .grupo-alternador-rotulo { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
@@ -56,6 +57,8 @@ input[type="search"].campo { min-width: 220px; }
 /* Alternador como texto sublinhado (igual às abas), sem trilho cinza nem pílula. */
 .alternador { display: inline-flex; gap: var(--s3); border-bottom: 1px solid var(--line); margin-bottom: var(--s3); }
 .linha-alternadores { display: flex; flex-wrap: wrap; gap: var(--s3); }
+/* Dois grupos na mesma linha (Atendimento): filete e respiro, para o rótulo não se misturar às opções. */
+.linha-alternadores > .grupo-alternador + .grupo-alternador { margin-left: var(--s4); padding-left: var(--s5); border-left: 1px solid var(--line); }
 .alternador-opcao {
   height: var(--h-control-sm); padding: 0 2px; margin-bottom: -1px; border: 0; border-radius: 0;
   background: transparent; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600;
@@ -92,12 +95,12 @@ input[type="search"].campo { min-width: 220px; }
   margin-top: var(--s2); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 500; line-height: 1;
   color: var(--text-strong); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em;
 }
-/* Faixa do topo: o primeiro número lidera (44 px), os demais 30 px; o crítico em vermelho. */
-.tela > .cartoes > .cartao .cartao-valor { font-size: 30px; }
-.tela > .cartoes > .cartao:first-child .cartao-valor { font-size: 44px; }
+/* Faixa do topo: todos os números do mesmo tamanho (34 px), rótulo e detalhe alinhados; o crítico em vermelho. */
+.tela > .cartoes > .cartao .cartao-valor { font-size: 34px; }
 .cartao-critico .cartao-valor { color: var(--danger-fg); }
 /* Cartões dentro de um bloco (Comparação de períodos): número menor que o da faixa do topo. */
 .bloco .cartao-valor { font-size: 26px; }
+.bloco .cartoes { border-top: 1px solid var(--line); } /* a régua do bloco já está logo acima: sem régua sobre régua */
 .bloco .cartao { padding: var(--s3) var(--s4); }
 .cartao-valor-texto { font-size: 24px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cartao-detalhe { margin-top: var(--s2); color: var(--text-muted); font-size: var(--fs-xs); }
@@ -113,8 +116,8 @@ input[type="search"].campo { min-width: 220px; }
 
 /* Bloco (gráfico/tabela com título) */
 .bloco {
-  min-width: 0; padding: var(--s4) 0 0;
-  border-top: 1px solid var(--text-strong); /* sem caixa: régua fina no topo, como relatório */
+  min-width: 0; padding: var(--s5) 0 0;
+  border-top: 1px solid var(--line-strong); /* sem caixa: régua fina no topo, como relatório */
 }
 .bloco-cabecalho { display: flex; align-items: flex-start; gap: var(--s3); margin-bottom: var(--s3); }
 .bloco-titulos { flex: 1; min-width: 0; }
@@ -159,10 +162,8 @@ input[type="search"].campo { min-width: 220px; }
 .tabela-alternar { font-size: var(--fs-sm); }
 .tabela-alternar-seta { display: inline-block; width: 1em; }
 
-.boas-vindas {
-  padding: var(--s6) var(--s5); text-align: center;
-  background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--text-muted);
-}
+/* Sem caixa tracejada: régua no topo e texto à esquerda, igual ao estado vazio. */
+.boas-vindas { padding: var(--s4) 0; border-top: 1px solid var(--line); color: var(--text-muted); }
 /* Estado vazio: só texto sob uma régua, como os demais blocos. */
 .estado-vazio {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3);
@@ -217,8 +218,8 @@ input[type="search"].campo { min-width: 220px; }
 @media (prefers-reduced-motion: reduce) {
   .esqueleto-peca, .entrando, .detalhe-sc { animation: none; }
 }
-.boas-vindas { text-align: left; max-width: 900px; margin: var(--s5) auto 0; border-style: solid; }
-.boas-vindas h2 { color: var(--text-strong); font-size: var(--fs-xl); margin-bottom: var(--s1); }
+.boas-vindas { text-align: left; max-width: 900px; margin: var(--s5) auto 0; }
+.boas-vindas h2 { font-family: var(--font-display); font-weight: 600; color: var(--text-strong); font-size: 23px; line-height: 1.15; margin-bottom: var(--s1); }
 .boas-vindas .importacao { margin-top: var(--s4); }
 
 /* Barra de filtros */
@@ -244,11 +245,11 @@ input[type="search"].campo { min-width: 220px; }
 .filtro-valor { font-weight: 600; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filtro-botao.ativo { border-color: var(--accent); background: var(--surface-selected); }
 /* Filtro global ativo: o "▾" dá lugar ao "×" que limpa só ele (filtros.js, limpavel). */
-.filtro-limpavel .filtro-botao.ativo { padding-right: 28px; }
+.filtro-limpavel .filtro-botao.ativo { padding-right: 32px; }
 .filtro-limpavel .filtro-botao.ativo::after { content: none; }
 .filtro-limpar {
   position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
-  display: grid; place-items: center; width: 20px; height: 20px; padding: 0;
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; /* alvo mínimo WCAG 2.5.8 */
   border: 0; border-radius: 50%; background: transparent; color: var(--accent-text);
   font-size: var(--fs-md); line-height: 1;
 }
@@ -275,7 +276,7 @@ input[type="search"].campo { min-width: 220px; }
 .filtro-nota { color: var(--text-muted); font-size: var(--fs-xs); }
 /* Lista de marcar na barra da tabela ("Colunas"): abre para a esquerda, a barra fica à direita. */
 .tabela-barra .filtro-painel { left: auto; right: 0; }
-.filtro-lista { max-height: 300px; overflow: auto; display: flex; flex-direction: column; }
+.filtro-lista { max-height: 300px; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
 .filtro-opcao {
   display: flex; align-items: center; gap: var(--s2); padding: 5px var(--s2);
   border-radius: var(--r-sm); font-size: var(--fs-sm); cursor: pointer;
@@ -358,7 +359,7 @@ button.gb-linha:hover, .gb-linha:focus-visible { background: var(--surface-hover
 .dica-chave { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 
 /* Selos de status (sempre com ícone e texto) */
-.selo-status { display: inline-flex; align-items: center; gap: 4px; padding: 1px var(--s2); border-radius: var(--r-sm); font-size: var(--fs-xs); font-weight: 600; }
+.selo-status { display: inline-flex; align-items: center; gap: 4px; padding: 1px var(--s2); border-radius: var(--r-sm); font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
 .selo-status.bom { background: var(--success-bg); color: var(--success-fg); }
 .selo-status.critico { background: var(--danger-bg); color: var(--danger-fg); }
 .selo-status.neutro { background: var(--warning-bg); color: var(--warning-fg); }
@@ -366,16 +367,18 @@ button.gb-linha:hover, .gb-linha:focus-visible { background: var(--surface-hover
 /* Tabela */
 .tabela-bloco { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .tabela-barra { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
-.tabela-contagem { color: var(--text-muted); font-size: var(--fs-sm); margin-right: auto; }
+.tabela-contagem { color: var(--text-muted); font-size: var(--fs-sm); margin-right: auto; font-variant-numeric: tabular-nums; }
 /* Área rolável da tabela: no máximo a janela menos a faixa de filtros fixa (--topo-fixo, medida em
    ui/casca.js) e o que fica em volta (barra da tabela, paginação, margens: 116 px). Com poucas
    linhas encolhe sozinha. position: relative prende aqui dentro os textos só para leitor de tela
    (.so-leitor, absolutos): sem isso eles escapavam do recorte e esticavam a página para baixo. */
 .tabela-rolagem {
   position: relative; overflow: auto; max-height: max(240px, calc(100dvh - var(--topo-fixo, 0px) - 116px));
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
-  scrollbar-width: thin;
+  border: 1px solid var(--line); border-radius: 0; background: var(--surface); /* tabela de relatório: canto reto */
+  scrollbar-width: thin; overscroll-behavior: contain;
 }
+.tabela-rolagem:focus-visible, .org-arvore:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tabela tr.clicavel:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .tabela { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
 .tabela th, .tabela td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .tabela td { font-variant-numeric: tabular-nums; } /* datas, códigos e números alinham coluna abaixo */
@@ -409,10 +412,11 @@ button.gb-linha:hover, .gb-linha:focus-visible { background: var(--surface-hover
   display: flex; align-items: center; gap: 4px; width: 100%; padding: 8px 10px;
   border: 0; background: none; font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); text-align: inherit;
 }
+.th-botao:hover { color: var(--text); background: var(--surface-hover); }
 .num .th-botao { justify-content: flex-end; }
 /* Borda para mudar a largura da coluna (ui/tabela.js): arrastar, setas ou dois cliques. */
 .th-alca {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 7px; z-index: 2;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 10px; z-index: 2;
   cursor: col-resize; touch-action: none;
 }
 .th-alca::after { content: ""; position: absolute; top: 20%; bottom: 20%; right: 2px; width: 2px; border-radius: 1px; background: var(--line-strong); opacity: 0; }
@@ -452,7 +456,7 @@ body:has(.th-alca.arrastando) { cursor: col-resize; user-select: none; }
   .th-botao { padding-left: 7px; padding-right: 7px; }
 }
 .linha-destaque { background: var(--warning-bg); color: var(--warning-fg); font-weight: 600; }
-.paginacao { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); font-size: var(--fs-sm); color: var(--text-muted); }
+.paginacao { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .paginacao:empty { display: none; }
 
 /* Coluna de controle (olho "atendida"): estreita, sem linha à direita, fora da grade de dados. */
@@ -560,13 +564,13 @@ body:has(.th-alca.arrastando) { cursor: col-resize; user-select: none; }
   border-top: 2px solid var(--text-strong); border-radius: 0; box-shadow: var(--shadow-1); /* régua no topo, como os blocos */
 }
 .org-avatar {
-  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: var(--s2);
+  width: 56px; height: 56px; border-radius: 2px; display: grid; place-items: center; margin-bottom: var(--s2);
   background: var(--button-bg); color: var(--text-strong); font-weight: 700; font-size: var(--fs-xl);
 }
-.org-foto { object-fit: cover; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong); }
+.org-foto { object-fit: cover; }
 .org-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .org-no-lider { flex-direction: row; width: 280px; text-align: left; gap: var(--s3); padding: var(--s2) var(--s3); }
-.org-no-lider .org-avatar { width: 48px; height: 48px; margin: 0; flex: none; font-size: var(--fs-lg); }
+.org-no-lider .org-avatar { width: 44px; height: 44px; margin: 0; flex: none; font-size: var(--fs-lg); }
 .org-nome { color: var(--text-strong); }
 .org-filial-codigo { font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .org-cargo { color: var(--text-muted); font-size: var(--fs-sm); }

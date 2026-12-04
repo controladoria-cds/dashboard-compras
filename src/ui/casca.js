@@ -40,9 +40,22 @@ export function descreverFiltros(selecao, tela) {
  * equipe guarda a base anterior (variação nos cartões), o painel não.
  * Os filtros globais valem para as duas bases; as opções vêm só da base principal.
  */
+/** Link direto para uma aba: `?aba=spend`. A URL vence a aba lembrada; ausente ou inválida, vale a lembrada. */
+function abaDaUrl() {
+  try { return new URLSearchParams(location.search).get('aba'); } catch { return null; }
+}
+/** Reflete a aba na URL sem criar histórico. No quadro isolado do SharePoint (srcdoc) pode ser recusado: segue sem link. */
+function gravarAbaNaUrl(id) {
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('aba', id);
+    history.replaceState(history.state, '', url);
+  } catch { /* quadro sandbox: sem link direto, a aba continua lembrada pela preferência */ }
+}
+
 export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba, chaveFiltros }) {
   const estado = {
-    aba: telas.some((t) => t.id === abaInicial) ? abaInicial : telas[0].id,
+    aba: [abaDaUrl(), abaInicial].find((id) => telas.some((t) => t.id === id)) ?? telas[0].id,
     selecao: chaveFiltros ? lerSelecao(chaveFiltros) : {},
     registros: null,
     followUp: null,
@@ -131,6 +144,7 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
   function trocarAba(id) {
     if (estado.aba === id) return;
     estado.aba = id;
+    gravarAbaNaUrl(id);
     aoTrocarAba?.(id);
     entrar = true;
     if (estado.registros && pesada(id)) {
@@ -171,7 +185,11 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
     document.getElementById(`aba-${telas[j].id}`)?.focus();
   });
 
-  const semFiltros = () => !!telas.find((t) => t.id === estado.aba)?.semFiltros;
+  // semFiltros: true, ou função (estado) → boolean (ex.: Entrega sem Follow-Up: nada a filtrar).
+  const semFiltros = () => {
+    const sf = telas.find((t) => t.id === estado.aba)?.semFiltros;
+    return typeof sf === 'function' ? !!sf(estado) : !!sf;
+  };
 
   function desenharFiltros() {
     if (!estado.registros || semFiltros()) { substituir(raiz.filtros); raiz.filtros.hidden = true; medirTopo(); return; }
@@ -215,8 +233,15 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
     const tela = telas.find((t) => t.id === estado.aba);
     const inicio = performance.now();
     // Tela sem filtros: nada filtrado e nenhuma linha de filtros na impressão.
-    const selecao = tela.semFiltros ? {} : estado.selecao;
-    if (raiz.filtrosImpressao) raiz.filtrosImpressao.textContent = tela.semFiltros ? '' : descreverFiltros(selecao, estado.aba);
+    const selecao = semFiltros() ? {} : estado.selecao;
+    // Foco dentro do conteúdo: guarda uma assinatura (tag + nome) e volta só se o candidato na mesma posição tiver a mesma.
+    const focado = document.activeElement;
+    const dentro = focado && focado !== document.body && raiz.conteudo.contains(focado) ? focado : null;
+    const FOCAVEIS = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const assin = (e) => e && `${e.tagName}|${e.getAttribute('aria-label') ?? e.textContent.trim()}`;
+    const indiceFoco = dentro ? [...raiz.conteudo.querySelectorAll(FOCAVEIS)].indexOf(dentro) : -1;
+    const assinFoco = assin(dentro);
+    if (raiz.filtrosImpressao) raiz.filtrosImpressao.textContent = semFiltros() ? '' : descreverFiltros(selecao, estado.aba);
     substituir(raiz.conteudo, tela.desenhar({
       registros: aplicarFiltros(estado.registros, selecao, estado.aba),
       followUp: estado.followUp ? aplicarFiltros(estado.followUp, selecao, estado.aba) : null,
@@ -241,6 +266,10 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
       },
     }));
     custo.set(tela.id, performance.now() - inicio);
+    if (dentro) {
+      const novo = raiz.conteudo.querySelectorAll(FOCAVEIS)[indiceFoco];
+      if (assin(novo) === assinFoco) novo.focus({ preventScroll: true });
+    }
     raiz.conteudo.removeAttribute('aria-busy');
     if (entrar) {
       entrar = false;
@@ -288,15 +317,15 @@ export function ligarTopoCompacto() {
 /**
  * Botão de tema claro/escuro (html[data-theme]); a escolha fica no navegador quando dá.
  * Só ícone (pedido da equipe, 17/11/2026): lua no tema claro, sol no escuro; o nome fica no
- * aria-label e no title ("Tema escuro"/"Tema claro").
+ * aria-label fixo ("Tema escuro", com aria-pressed) e no title.
  */
 export function ligarTema(botao) {
   const mostrar = () => {
     const escuro = document.documentElement.dataset.theme === 'dark';
-    const nome = escuro ? 'Tema claro' : 'Tema escuro';
+    // Nome fixo + aria-pressed (o estado vai no pressed, não no nome).
     botao.setAttribute('aria-pressed', String(escuro));
-    botao.setAttribute('aria-label', nome);
-    botao.title = nome;
+    botao.setAttribute('aria-label', 'Tema escuro');
+    botao.title = escuro ? 'Voltar ao tema claro' : 'Usar tema escuro';
     substituir(botao, icone(escuro ? 'sol' : 'lua', 16));
   };
   botao.addEventListener('click', () => {

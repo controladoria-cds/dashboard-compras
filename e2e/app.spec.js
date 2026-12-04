@@ -506,7 +506,7 @@ test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', asyn
   await expect(page.locator('img.org-foto')).toHaveCount(7); // fotos da planilha; Erico sem foto lá: iniciais
   // Sem faixa de filtros (não mudam a árvore); filial com código e nome do de-para, como nas tabelas.
   await expect(page.locator('#filtros')).toBeHidden();
-  await expect(page.locator('.org-filiais li', { hasText: /^570 · / })).toHaveText('570 · Itajaí - HUB');
+  await expect(page.locator('.org-filiais li', { hasText: /^570 · / })).toContainText('570 · Itajaí - HUB'); // + nome da planilha só para leitor de tela
   await expect(page.locator('.org-filiais li', { hasText: /^570 · / })).toHaveAttribute('title', '30.570 - Itajaí - Armazém');
   await expect(page.locator('#conteudo')).not.toContainText('SCs em aberto'); // só o organograma
   await page.getByRole('tab', { name: 'Status' }).click(); // a faixa de filtros volta
@@ -704,7 +704,7 @@ test('configuração: exportar e importar o arquivo da equipe', async ({ page })
   const conteudo = page.locator('#conteudo');
   await page.getByRole('button', { name: 'Configuração' }).click();
   await page.getByLabel('Filiais, linha 1, Regional').fill('Regional Exportada');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('dialog').getByRole('button', { name: 'Exportar', exact: true }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('dialog').getByRole('button', { name: 'Exportar configuração', exact: true }).click()]);
   expect(download.suggestedFilename()).toBe('configuracao-compras.json');
   const exportada = JSON.parse(await readFile(await download.path(), 'utf-8'));
   expect(exportada.filiais[0].regional).toBe('Regional Exportada');
@@ -740,16 +740,28 @@ test('topo: menu Exportar (Gerar painel, Imprimir) pelo mouse e teclado', async 
   await expect(menu).toBeHidden();
 });
 
+test('link direto ?aba= abre a aba, a troca atualiza a URL, e Entrega sem Follow-Up esconde os filtros', async ({ page }) => {
+  await page.goto('./?aba=entrega');
+  await page.locator('input[data-tipo="base"]').setInputFiles(await arquivoBase());
+  await expect(page.getByRole('tab', { name: 'Entrega', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.estado-vazio')).toBeVisible();
+  await expect(page.locator('.faixa-filtros')).toBeHidden();
+  await page.getByRole('tab', { name: 'Saving', exact: true }).click();
+  await expect(page).toHaveURL(/aba=saving/);
+  await expect(page.locator('.faixa-filtros')).toBeVisible();
+});
+
 test('tema escuro alterna e fica salvo', async ({ page }) => {
   await page.goto('./');
   const html = page.locator('html');
   const inicial = await html.getAttribute('data-theme');
-  // Só ícone: o nome diz para qual tema vai.
-  await expect(page.locator('#acao-tema')).toHaveAccessibleName(inicial === 'dark' ? 'Tema claro' : 'Tema escuro');
+  // Só ícone: nome fixo "Tema escuro" e o estado vai em aria-pressed.
+  await expect(page.locator('#acao-tema')).toHaveAccessibleName('Tema escuro');
+  await expect(page.locator('#acao-tema')).toHaveAttribute('aria-pressed', String(inicial === 'dark'));
   await page.locator('#acao-tema').click();
   const novo = inicial === 'dark' ? 'light' : 'dark';
   await expect(html).toHaveAttribute('data-theme', novo);
-  await expect(page.locator('#acao-tema')).toHaveAccessibleName(novo === 'dark' ? 'Tema claro' : 'Tema escuro');
+  await expect(page.locator('#acao-tema')).toHaveAttribute('aria-pressed', String(novo === 'dark'));
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', novo);
 });

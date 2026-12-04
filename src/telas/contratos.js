@@ -138,7 +138,7 @@ function desenharAba(aba, quadro, opcoes) {
     bloco({
       titulo: aba.rotulo,
       subtitulo: temFim ? 'Ordenada pelo prazo: o que vence primeiro fica no topo.' : null,
-      ajuda: 'Pesquise por fornecedor, CNPJ, objeto ou filial. Clique no cabeçalho para ordenar. "Colunas" esconde colunas da tela; Excel e "Copiar tabela" trazem todas.',
+      ajuda: 'Pesquise por fornecedor, CNPJ, objeto ou filial. Clique no cabeçalho para ordenar. “Colunas” esconde colunas da tela; Excel e “Copiar tabela” trazem todas.',
     }, filtros, tabela.elemento));
 }
 
@@ -162,7 +162,8 @@ export function abrirContratos({ contratos, hoje, nomeDaFilial = null }) {
       onclick: () => { atual = a.id; salvarPreferencia(CHAVE_ABA, a.id); desenhar(); },
       onkeydown: (ev) => {
         const i = abas.findIndex((x) => x.id === atual);
-        const novo = ev.key === 'ArrowRight' ? abas[(i + 1) % abas.length] : ev.key === 'ArrowLeft' ? abas[(i - 1 + abas.length) % abas.length] : null;
+        const novo = ev.key === 'ArrowRight' ? abas[(i + 1) % abas.length] : ev.key === 'ArrowLeft' ? abas[(i - 1 + abas.length) % abas.length]
+          : ev.key === 'Home' ? abas[0] : ev.key === 'End' ? abas[abas.length - 1] : null;
         if (!novo) return;
         ev.preventDefault();
         atual = novo.id;
@@ -179,6 +180,7 @@ export function abrirContratos({ contratos, hoje, nomeDaFilial = null }) {
   const quando = contratos.salvoEm ? new Date(contratos.salvoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : null;
   conteudo.id = 'contratos-conteudo';
   conteudo.setAttribute('role', 'tabpanel');
+  conteudo.tabIndex = -1;
   desenhar();
   return abrirDialogo({
     id: 'titulo-contratos', titulo: 'Contratos', classe: 'janela', classeCabecalho: 'janela-cabecalho',

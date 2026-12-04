@@ -28,7 +28,7 @@ export function blocoComparacao(ctx, cartoesDe) {
     {
       titulo: 'Comparação de períodos',
       subtitulo: `${trecho(p.atual)} x ${trecho(p.anterior)}, pela data do pedido.`,
-      ajuda: 'Compara o trecho do mês (ou trimestre) do último pedido com o mesmo número de dias do anterior: um mês pela metade não é comparado com um mês inteiro. Ignora o filtro "Mês do pedido"; os outros filtros valem.',
+      ajuda: 'Compara o trecho do mês (ou trimestre) do último pedido com o mesmo número de dias do anterior: um mês pela metade não é comparado com um mês inteiro. Ignora o filtro “Mês do pedido”; os outros filtros valem.',
       acoes: alternar,
     },
     linhaDeCartoes(...cartoesDe(p.atual.registros, p.anterior.registros, trecho(p.anterior))));

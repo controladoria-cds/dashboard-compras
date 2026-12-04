@@ -14,7 +14,8 @@ import { ligarDica } from './dica.js';
  */
 export function barras({ itens, formato, aoClicar, selecionado = null, rotuloSerie = '' }) {
   const max = Math.max(0, ...itens.map((i) => i.valor));
-  const lista = el('div', { class: 'grafico-barras', role: 'list' });
+  // Botão filho direto de role=list é ARIA inválido: com clique, o contêiner vira grupo.
+  const lista = el('div', { class: 'grafico-barras', role: aoClicar ? 'group' : 'list' });
   for (const item of itens) {
     const largura = max > 0 ? (item.valor / max) * 100 : 0;
     const linha = el(aoClicar ? 'button' : 'div', {
@@ -26,7 +27,7 @@ export function barras({ itens, formato, aoClicar, selecionado = null, rotuloSer
       'aria-label': `${item.rotulo}: ${formato(item.valor)}${rotuloSerie ? ` ${rotuloSerie}` : ''}`,
       onclick: aoClicar ? () => aoClicar(item.id) : null,
     },
-    el('span', { class: 'gb-rotulo' }, item.rotulo),
+    el('span', { class: 'gb-rotulo', title: item.rotulo }, item.rotulo),
     el('span', { class: 'gb-trilho' },
       el('span', { class: 'gb-barra', style: { width: `${largura}%`, background: item.cor ?? null } }),
       el('span', { class: 'gb-valor' }, formato(item.valor))));

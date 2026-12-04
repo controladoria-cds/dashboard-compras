@@ -13,7 +13,7 @@ Relatório em papel: fundo creme, blocos sem caixa separados por régua fina, t�
 
 ## Typography
 - Corpo: Segoe UI Variable/Segoe UI. Títulos, abas, números dos cartões: Sitka/Cambria/Georgia (sem download).
-- Escala: 11/12/13/14/16/20 px; números dos cartões: 44 px o primeiro, 30 px os demais (26 px nos blocos).
+- Escala: 11/12/13/14/16/20 px; números dos cartões: 34 px todos iguais (26 px nos blocos).
 
 ## Layout
 Espaçamento base 4 px (`--s1..--s6`: 4–32). Topo fixo (compacto ao rolar) + faixa de filtros + conteúdo em blocos de régua; cartões de indicador em fileira com divisórias.

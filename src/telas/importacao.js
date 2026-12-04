@@ -66,7 +66,10 @@ export function caixasDeImportacao({ estado, aoImportar }) {
         status.textContent = `${situacaoDaBase(dados)} · ${(dados.meta.duracaoMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`;
       } catch (erro) {
         caixa.dataset.estado = 'erro';
-        status.textContent = erro.message;
+        const msg = erro.message.replace(/[.!?]?$/, '.');
+        // Mensagem que já traz a orientação (andamento, escolher de novo, suporte) fica sem a dica genérica.
+        const orienta = /em andamento|escolha|Avise|build:painel/.test(msg);
+        status.textContent = erro.name === 'AbortError' || orienta ? msg : `${msg} Confira se é o .xlsx exportado do ME e tente de novo.`;
       } finally {
         controle = null;
         entrada.disabled = false;
