@@ -13,7 +13,7 @@ Substituir o `DASHBOARD COMPRAS 2026.xlsm`: lê `base.xlsx` e `Follow-Up.xlsx` d
 Ferramenta de trabalho de relatório (Operate): número certo, igual à planilha antiga, achado em 2 cliques. Não é produto de marketing.
 
 ## Operating Context
-Dados corporativos sem rede: painel offline, sem fontes baixadas (Segoe/Sitka do Windows). Impressão em papel (sempre tema claro). Tema claro e escuro.
+Dados corporativos sem rede: painel offline, sem fontes baixadas (Segoe UI do Windows). Impressão em papel (sempre tema claro). Tema claro e escuro.
 
 ## Capabilities and Constraints
 - Cores de status, prioridade e % saving vêm da planilha antiga (`src/ui/cores-planilha.js`), pedido da equipe: não trocar.
@@ -22,7 +22,7 @@ Dados corporativos sem rede: painel offline, sem fontes baixadas (Segoe/Sitka do
 - Todo gráfico tem tabela com os mesmos números.
 
 ## Brand Commitments
-Logo da Controladoria Administrativa (Seara CDs) no topo; azul-marinho e latão.
+Logo da Controladoria Administrativa (Seara CDs) no topo; azul-marinho.
 
 ## Evidence on Hand
 Planilha antiga, PROJETO.md, capturas do app com bases fictícias (e2e/ajuda).

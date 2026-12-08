@@ -6,15 +6,13 @@
   color-scheme: light;
 
   --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  /* Títulos, abas e números dos cartões: serifa de relatório (Sitka vem no Windows; sem download, painel offline). */
-  --font-display: "Sitka Heading", "Sitka Display", Sitka, Cambria, Georgia, serif;
   --fs-2xs: 11px;
   --fs-xs: 12px;
   --fs-sm: 13px;
   --fs-md: 14px;
   --fs-lg: 16px;
   --fs-xl: 20px;
-  --fs-3xl: 38px; /* só o número dos cartões de indicador */
+  --fs-3xl: 28px; /* só o número dos cartões de indicador */
 
   --s1: 4px;
   --s2: 8px;
@@ -30,31 +28,31 @@
   --h-control: 34px;
   --h-control-sm: 28px;
 
-  --bg: #f3f0e8; /* papel creme: blocos sem caixa, separados por régua */
-  --surface: #fbf9f4;
-  --surface-2: #f6f3ec;
-  --surface-hover: #ebe6da;
-  --zebra: #f5f2ea; /* faixa alternada das tabelas simples (Por regional, resumos) */
-  --zebra-grupo: #ece7db; /* faixa por SC/OF nas tabelas agrupadas: mais forte para ver onde a SC acaba (17/11/2026) */
-  --esqueleto: #e6e0d3;
-  --esqueleto-brilho: #f2eee5;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-hover: #eceef2;
+  --zebra: #f7f8fa;
+  --zebra-grupo: #eef0f4;
+  --esqueleto: #e6e8ed;
+  --esqueleto-brilho: #f3f4f7;
   --surface-selected: #e5e8f1;
   --ring: #1d2b53;
 
-  --text: #23211c;
-  --text-strong: #15140f;
-  --text-muted: #635e54;
+  --text: #1f232b;
+  --text-strong: #12151b;
+  --text-muted: #5b6070;
 
-  --line: #e0d9cb;
-  --line-strong: #c6bdac;
-  --control-border: #8a8274; /* >= 3:1 em surface, surface-2 e bg (WCAG 1.4.11); teste de contraste */
+  --line: #dfe2e8;
+  --line-strong: #c3c8d2;
+  --control-border: #80879a;
 
   --accent: #1d2b53;
   --accent-hover: #111a36;
   --accent-ink: #fff;
   --accent-text: #24376b;
-  --button-bg: #ebe6da;
-  --button-hover: #e0d9ca;
+  --button-bg: #eceef2;
+  --button-hover: #dfe2e8;
 
   --danger-fg: #c62828;
   --danger-bg: #fdf2f2;
@@ -88,7 +86,7 @@
   --st-bom: #0ca30c;
   --st-critico: #d03b3b;
   --trilho: #eef0f3;
-  --grafico-selecionado: #a8741a; /* latão escuro: barra selecionada */
+  --grafico-selecionado: #c2561c;
 
   /* Cores da planilha antiga (formatação condicional das abas Status, Entrega, Regional e Saving;
      tema Office). Fundos de selo nas tabelas, iguais nos dois temas: a equipe reconhece pela cor.
@@ -120,31 +118,31 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   /* Noite azul-tinta, da família do topo (não preto); destaque latão, o mesmo do cabeçalho. */
-  --bg: #0e1322;
-  --surface: #141a2d;
-  --surface-2: #171e33;
-  --surface-hover: #1f2741;
-  --zebra: #161c30;
-  --zebra-grupo: #1d2540;
-  --esqueleto: #1f2741;
-  --esqueleto-brilho: #28314e;
-  --surface-selected: #262f4d;
-  --ring: #d9c08a;
+  --bg: #111317;
+  --surface: #181b21;
+  --surface-2: #1d2128;
+  --surface-hover: #252a33;
+  --zebra: #1b1f26;
+  --zebra-grupo: #222731;
+  --esqueleto: #252a33;
+  --esqueleto-brilho: #2f3540;
+  --surface-selected: #27324d;
+  --ring: #9db4f0;
 
-  --text: #e8e3d7;
-  --text-strong: #f8f4ea;
-  --text-muted: #a4abbf;
+  --text: #e4e6eb;
+  --text-strong: #f6f7f9;
+  --text-muted: #a3a9b8;
 
-  --line: #252e48;
-  --line-strong: #3a4566;
-  --control-border: #737d9c; /* >= 3:1 nas superfícies escuras */
+  --line: #2a2f39;
+  --line-strong: #3d4350;
+  --control-border: #737b8c;
 
-  --accent: #d9c08a;
-  --accent-hover: #e6d2a6;
-  --accent-ink: #141a2d;
-  --accent-text: #e2cb98;
-  --button-bg: #1f2741;
-  --button-hover: #28314e;
+  --accent: #9db4f0;
+  --accent-hover: #b6c8f5;
+  --accent-ink: #111317;
+  --accent-text: #9db4f0;
+  --button-bg: #252a33;
+  --button-hover: #2f3540;
 
   --danger-fg: #f07a7a;
   --danger-bg: #2e1f21;
@@ -177,7 +175,7 @@ html[data-theme="dark"] {
   --st-bom: #2bb52b;
   --st-critico: #e05252;
   --trilho: #282c34;
-  --grafico-selecionado: #d9c08a;
+  --grafico-selecionado: #f08a52;
 
   --graf-pedido: #199e70;
   --graf-pre-pedido: #9085e9;

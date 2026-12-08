@@ -68,13 +68,10 @@ input[type="search"].campo { min-width: 220px; }
 .alternador-opcao[aria-pressed="true"] { color: var(--text-strong); box-shadow: inset 0 -2px 0 var(--accent); }
 
 /* Cartões de indicador */
-/* Faixa de números de relatório: sem caixa, filete vertical entre os indicadores, réguas em cima e embaixo. */
 .cartoes {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s3) 0;
-  border-top: 2px solid var(--accent); border-bottom: 1px solid var(--line); /* régua de destaque: tinta no claro, latão no escuro */
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s3);
 }
-.cartao { padding: var(--s4) var(--s5); border-left: 1px solid var(--line); }
-.cartao:first-child { border-left: 0; padding-left: 0; }
+.cartao { padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .cartao-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
 .cartao-rotulo { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
 /* Tom do indicador: ponto antes do rótulo (o texto e o número dizem o resto). */
@@ -92,17 +89,16 @@ input[type="search"].campo { min-width: 220px; }
 .cartao-alerta .cartao-icone { color: var(--warning-fg); }
 .cartao-bom .cartao-icone { color: var(--success-fg); }
 .cartao-valor {
-  margin-top: var(--s2); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 500; line-height: 1;
-  color: var(--text-strong); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em;
+  margin-top: var(--s2); font-size: var(--fs-3xl); font-weight: 600; line-height: 1;
+  color: var(--text-strong); font-variant-numeric: tabular-nums;
 }
-/* Faixa do topo: todos os números do mesmo tamanho (34 px), rótulo e detalhe alinhados; o crítico em vermelho. */
-.tela > .cartoes > .cartao .cartao-valor { font-size: 34px; }
 .cartao-critico .cartao-valor { color: var(--danger-fg); }
 /* Cartões dentro de um bloco (Comparação de períodos): número menor que o da faixa do topo. */
-.bloco .cartao-valor { font-size: 26px; }
-.bloco .cartoes { border-top: 1px solid var(--line); } /* a régua do bloco já está logo acima: sem régua sobre régua */
-.bloco .cartao { padding: var(--s3) var(--s4); }
-.cartao-valor-texto { font-size: 24px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloco .cartao-valor { font-size: 22px; }
+.bloco .cartoes { gap: var(--s3) 0; } /* já dentro de um bloco: sem caixa dentro de caixa */
+.bloco .cartao { padding: 0 var(--s4); border: 0; border-left: 1px solid var(--line); border-radius: 0; }
+.bloco .cartao:first-child { border-left: 0; padding-left: 0; }
+.cartao-valor-texto { font-size: var(--fs-xl); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cartao-detalhe { margin-top: var(--s2); color: var(--text-muted); font-size: var(--fs-xs); }
 /* Mini gráfico das últimas bases (cartoes.js): traço de 2 px na cor do tom. */
 .cartao-serie { display: block; width: 100%; height: 24px; margin-top: var(--s1); overflow: visible; }
@@ -116,8 +112,8 @@ input[type="search"].campo { min-width: 220px; }
 
 /* Bloco (gráfico/tabela com título) */
 .bloco {
-  min-width: 0; padding: var(--s5) 0 0;
-  border-top: 1px solid var(--line-strong); /* sem caixa: régua fina no topo, como relatório */
+  min-width: 0; padding: var(--s4) var(--s5) var(--s5);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
 .bloco-cabecalho { display: flex; align-items: flex-start; gap: var(--s3); margin-bottom: var(--s3); }
 .bloco-titulos { flex: 1; min-width: 0; }
@@ -142,7 +138,7 @@ input[type="search"].campo { min-width: 220px; }
   grid-column: 1 / -1; grid-row: 2; min-height: 0; max-height: none; overscroll-behavior: contain;
   border-width: 1px 0 0; border-radius: 0;
 }
-.bloco-cabecalho h2 { font-family: var(--font-display); font-size: 23px; font-weight: 600; line-height: 1.15; color: var(--text-strong); }
+.bloco-cabecalho h2 { font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; color: var(--text-strong); }
 .bloco-subtitulo { margin-top: 2px; color: var(--text-muted); font-size: var(--fs-sm); }
 .bloco-titulo-linha { display: flex; align-items: center; gap: var(--s2); }
 /* Botão "?" de ajuda ao lado do título do bloco (texto longo na dica). */
@@ -162,12 +158,10 @@ input[type="search"].campo { min-width: 220px; }
 .tabela-alternar { font-size: var(--fs-sm); }
 .tabela-alternar-seta { display: inline-block; width: 1em; }
 
-/* Sem caixa tracejada: régua no topo e texto à esquerda, igual ao estado vazio. */
-.boas-vindas { padding: var(--s4) 0; border-top: 1px solid var(--line); color: var(--text-muted); }
-/* Estado vazio: só texto sob uma régua, como os demais blocos. */
+.boas-vindas { padding: var(--s4) 0; color: var(--text-muted); }
 .estado-vazio {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3);
-  padding: var(--s4) 0; border-top: 1px solid var(--line); color: var(--text-muted);
+  padding: var(--s4) 0; color: var(--text-muted);
 }
 
 /* Painel lateral com o detalhe da SC (ui/detalhe.js). */
@@ -219,7 +213,7 @@ input[type="search"].campo { min-width: 220px; }
   .esqueleto-peca, .entrando, .detalhe-sc { animation: none; }
 }
 .boas-vindas { text-align: left; max-width: 900px; margin: var(--s5) auto 0; }
-.boas-vindas h2 { font-family: var(--font-display); font-weight: 600; color: var(--text-strong); font-size: 23px; line-height: 1.15; margin-bottom: var(--s1); }
+.boas-vindas h2 { font-weight: 600; color: var(--text-strong); font-size: var(--fs-xl); line-height: 1.3; margin-bottom: var(--s1); }
 .boas-vindas .importacao { margin-top: var(--s4); }
 
 /* Barra de filtros */
@@ -561,7 +555,7 @@ body:has(.th-alca.arrastando) { cursor: col-resize; user-select: none; }
 .org-no {
   display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
   width: 220px; padding: var(--s3); background: var(--surface); border: 1px solid var(--line);
-  border-top: 2px solid var(--text-strong); border-radius: 0; box-shadow: var(--shadow-1); /* régua no topo, como os blocos */
+  border-radius: var(--r-lg);
 }
 .org-avatar {
   width: 56px; height: 56px; border-radius: 2px; display: grid; place-items: center; margin-bottom: var(--s2);
