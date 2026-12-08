@@ -100,12 +100,9 @@ function desenharPeriodo() {
 function desenharTudo() {
   desenharPeriodo();
   botaoPainel.disabled = !estado.base;
-  botaoContratos.disabled = !estado.contratos;
+  botaoContratos.hidden = !estado.contratos;
   // Motivo do botão desligado, para leitor de tela (o title não aparece no toque).
-  for (const [botao, ligado, motivo] of [[botaoPainel, estado.base, 'motivo-painel'], [botaoContratos, estado.contratos, 'motivo-contratos']]) {
-    if (ligado) botao.removeAttribute('aria-describedby'); else botao.setAttribute('aria-describedby', motivo);
-  }
-  botaoContratos.title = estado.contratos ? 'Abre a planilha de contratos numa janela separada' : 'Importe a planilha de contratos em Atualizar bases';
+  if (estado.base) botaoPainel.removeAttribute('aria-describedby'); else botaoPainel.setAttribute('aria-describedby', 'motivo-painel');
   nav.desenhar();
 }
 

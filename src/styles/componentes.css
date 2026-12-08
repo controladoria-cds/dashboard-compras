@@ -72,6 +72,12 @@ input[type="search"].campo { min-width: 220px; }
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s3);
 }
 .cartao { padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+/* Faixa do topo: o primeiro indicador é o principal (mais largo, borda no destaque, número maior). */
+.tela > .cartoes { display: flex; flex-wrap: wrap; }
+.tela > .cartoes > .cartao { flex: 1 1 200px; min-width: 0; }
+.tela > .cartoes > .cartao:first-child { flex: 2 1 300px; border-color: var(--accent); }
+.tela > .cartoes > .cartao:first-child .cartao-valor { font-size: 40px; }
+.tela > .cartoes > .cartao:first-child .cartao-valor-texto { font-size: var(--fs-3xl); }
 .cartao-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
 .cartao-rotulo { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
 /* Tom do indicador: ponto antes do rótulo (o texto e o número dizem o resto). */

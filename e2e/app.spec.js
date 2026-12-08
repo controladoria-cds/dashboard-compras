@@ -541,12 +541,12 @@ test('Entrega: sem Follow-Up avisa; com Follow-Up mostra OFs por status', async 
 test('Contratos: anexo opcional abre numa janela separada, com as abas da planilha (lembrado)', async ({ page }) => {
   await importarBase(page);
   const botao = page.locator('#acao-contratos');
-  await expect(botao).toBeDisabled();
+  await expect(botao).toBeHidden(); // sem a planilha, o botão não aparece
   await page.locator('#acao-importar').click();
   await page.locator('dialog input[data-tipo="contratos"]').setInputFiles(await arquivoContratos());
   await expect(page.locator('dialog .arquivo[data-tipo="contratos"] .arquivo-status')).toContainText('7 linhas em 4 abas');
   await page.locator('dialog').getByRole('button', { name: 'Fechar' }).last().click();
-  await expect(botao).toBeEnabled();
+  await expect(botao).toBeVisible();
 
   await botao.click();
   const janela = page.getByRole('dialog', { name: 'Contratos' });
@@ -582,7 +582,7 @@ test('Contratos: anexo opcional abre numa janela separada, com as abas da planil
 
   // Fica salvo no navegador, com a aba da janela.
   await page.reload();
-  await expect(botao).toBeEnabled();
+  await expect(botao).toBeVisible();
   await botao.click();
   await expect(janela.getByRole('tab', { name: /Inativos/ })).toHaveAttribute('aria-selected', 'true');
 });

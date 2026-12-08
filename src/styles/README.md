@@ -12,6 +12,6 @@ Visual neutro desde 08/12/2026 (saiu o "relatório em papel": creme, serifa, lat
 - Fundo cinza claro, cartões e blocos brancos com borda de 1 px, raio 6 px, sem sombra (só menus e diálogos).
 - Topo azul-marinho nos dois temas, botão principal branco (tokens locais em `.topo`; impressão volta ao claro).
 - Tema escuro cinza grafite, destaque azul claro.
-- Tamanhos: 11/12/13/14/16/20 px; número dos cartões 28 px (22 px dentro de bloco).
+- Tamanhos: 11/12/13/14/16/20 px; número dos cartões 28 px (22 px dentro de bloco; o primeiro da faixa do topo é o principal: 40 px, 2x largura).
 - Cor só por token. Cores da planilha (`--pl-*`), gráficos (`--serie-*`, `--graf-*`) e status não mudaram.
 - Tema escolhido fica no navegador; sem escolha, segue o sistema (script no `<head>`).

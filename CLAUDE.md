@@ -48,7 +48,7 @@ Status: fases 1 (leitor + regras), 2 (telas, filtros, memória local, configura�
 | `*.xlsx`, `*.xlsm` | Bases e planilha antiga: só locais, nunca versionar (`.gitignore`). Para olhar: `npm run medir`/`conferir` ou `openpyxl` com `read_only=True` |
 
 ## Repositório
-PÚBLICO `github.com/bwernerdev/dashboard-compras` (branch `main`), por decisão do usuário em 12/11/2026, para a equipe testar. Site: https://bwernerdev.github.io/dashboard-compras/ (GitHub Pages, `.github/workflows/pages.yml` publica `dist/` a cada push). Tudo o que entra no repositório fica visível na internet: planilhas e bases do ME continuam fora (`.gitignore`); nada de senha, token ou dado de SC. `gh` portátil: `../RPA/ferramentas/gh/bin/gh.exe` com `GH_CONFIG_DIR=../RPA/ferramentas/gh-config`.
+PÚBLICO `github.com/controladoria-cds/dashboard-compras` (branch `main`), por decisão do usuário em 12/11/2026, para a equipe testar. Site: https://controladoria-cds.github.io/dashboard-compras/ (GitHub Pages, `.github/workflows/pages.yml` publica `dist/` a cada push). Tudo o que entra no repositório fica visível na internet: planilhas e bases do ME continuam fora (`.gitignore`); nada de senha, token ou dado de SC. `gh` portátil: `../RPA/ferramentas/gh/bin/gh.exe` com `GH_CONFIG_DIR=../RPA/ferramentas/gh-config`.
 
 ## Convenções
 - Cada pasta tem um `README.md` com o mapa dos seus arquivos. Criou pasta: crie o README. Mudou arquivo: atualize o README da pasta.

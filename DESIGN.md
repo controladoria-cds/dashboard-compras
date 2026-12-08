@@ -16,7 +16,7 @@ Ferramenta de trabalho: fundo cinza claro, blocos brancos com borda fina, uma fo
 - Escala: 11/12/13/14/16/20 px; números dos cartões: 28 px (22 px nos blocos).
 
 ## Layout
-Espaçamento base 4 px (`--s1..--s6`: 4–32). Topo fixo (compacto ao rolar) + faixa de filtros + conteúdo em blocos com borda; cartões de indicador em fileira.
+Espaçamento base 4 px (`--s1..--s6`: 4–32). Topo fixo (compacto ao rolar) + faixa de filtros + conteúdo em blocos com borda; cartões de indicador em fileira, o primeiro é o principal (2x largura, número 40 px).
 
 ## Elevation & Depth
 Quase plano: `--shadow-1: none`; sombra só em menus e diálogos (`--shadow-2/3`).
