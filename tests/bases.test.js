@@ -113,7 +113,7 @@ test('Reimportar bases: lê a cópia guardada; sem cópia ou vencida, pede a cai
   const copia = bases.estado.copias.base.arquivo;
   const avisos = [];
   const linhas = await bases.reimportarBases((t) => avisos.push(t));
-  assert.deepEqual(linhas, ['Base: base.xlsx, 4 linhas das filiais do de-para.']);
+  assert.deepEqual(linhas, ['Base: base.xlsx, 4 linhas das filiais cadastradas.']);
   assert.ok(avisos.some((t) => t.startsWith('Base: Abrindo arquivo')));
   assert.equal(bases.estado.copias.base.arquivo, copia); // a mesma cópia, sem copiar de novo
   // Vencida: apaga e pede a caixa.
@@ -153,7 +153,7 @@ test('configuração: filial nova avisa para reimportar; restaurar padrão apaga
   assert.equal(bases.salvarConfig(CONFIG_PADRAO), null); // sem base: nada a avisar
   await bases.importar('base', paraFile(await arquivoBase()));
   const nova = { ...CONFIG_PADRAO, filiais: [...CONFIG_PADRAO.filiais, { codigo: '30998', ajustada: '998', nome: 'Nova', regional: 'R' }] };
-  assert.match(bases.salvarConfig(nova), /Filial nova no de-para \(30998\)/);
+  assert.match(bases.salvarConfig(nova), /Filial nova na configuração \(30998\)/);
   assert.equal(bases.estado.personalizada, true);
   assert.equal(bases.restaurarPadrao(), null);
   assert.equal(bases.estado.personalizada, false);

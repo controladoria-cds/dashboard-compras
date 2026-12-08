@@ -170,7 +170,7 @@ export function criarBases({
     for (const { tipo, arquivo } of arquivos) {
       try {
         const dados = await importar(tipo, arquivo, (fracao, fase) => aoAvancar(`${ROTULOS[tipo]}: ${fase} ${Math.round(fracao * 100)}%`));
-        resultado.push(`${ROTULOS[tipo]}: ${arquivo.name}, ${dados.registros.length.toLocaleString('pt-BR')} linhas das filiais do de-para.`);
+        resultado.push(`${ROTULOS[tipo]}: ${arquivo.name}, ${dados.registros.length.toLocaleString('pt-BR')} linhas das filiais cadastradas.`);
       } catch (erro) {
         resultado.push(`${ROTULOS[tipo]}: ${erro.message}`);
       }
@@ -236,7 +236,7 @@ export function criarBases({
     vista.desenhar();
     const novas = [...estado.cfg.codigosFiliais].filter((c) => !codigosAntes.has(c));
     return novas.length && estado.base
-      ? `Filial nova no de-para (${novas.join(', ')}): use "Reimportar bases" na Configuração para trazer as linhas dela.`
+      ? `Filial nova na configuração (${novas.join(', ')}): use "Reimportar bases" na Configuração para trazer as linhas dela.`
       : null;
   }
 

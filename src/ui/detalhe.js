@@ -12,14 +12,19 @@ function obterPainel() {
   if (painel) return painel;
   painel = el('aside', { class: 'detalhe-sc', hidden: true, tabindex: '-1', role: 'dialog' });
   document.body.append(painel);
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !painel.hidden) fecharDetalhe(); });
+  // Um Esc fecha só a camada de cima: lista, menu e dica já fizeram preventDefault; diálogo modal fica por cima.
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || painel.hidden || ev.defaultPrevented || document.querySelector('dialog[open]')) return;
+    ev.preventDefault();
+    fecharDetalhe();
+  });
   return painel;
 }
 
-export function fecharDetalhe() {
+export function fecharDetalhe(devolverFoco = true) {
   if (!painel || painel.hidden) return;
   painel.hidden = true;
-  origemDoFoco?.focus?.();
+  if (devolverFoco) origemDoFoco?.focus?.();
   origemDoFoco = null;
 }
 

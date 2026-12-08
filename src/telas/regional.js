@@ -29,8 +29,9 @@ const guardarStatus = () => salvarConjunto(CHAVE_STATUS, local.status);
 let telaCheia = false;
 let sairDaTelaCheia = null;
 document.addEventListener('keydown', (ev) => {
-  // Esc fecha antes uma lista de marcar aberta (Status, filtros); só depois sai da tela cheia.
-  if (ev.key !== 'Escape' || !sairDaTelaCheia || document.querySelector('.filtro-painel:not([hidden])')) return;
+  // Esc fecha antes o que estiver aberto (lista, detalhe, menu, dica); só depois sai da tela cheia.
+  if (ev.key !== 'Escape' || !sairDaTelaCheia
+    || document.querySelector('.filtro-painel:not([hidden]), .detalhe-sc:not([hidden]), .menu-painel:not([hidden]), .dica:not([hidden])')) return;
   sairDaTelaCheia();
 }, true); // captura: roda antes do Esc da lista de marcar, que fecharia a lista primeiro
 
@@ -69,6 +70,7 @@ function tabelaGrupos(grupos, rotuloGrupo, aoClicar) {
     ordem: { coluna: 'scs', desc: true },
     nomeArquivo: `scs-em-aberto-por-${rotuloGrupo.toLowerCase()}.csv`,
     aoClicarLinha: (g) => aoClicar(g.chave),
+    tituloLinha: 'Clique para filtrar',
     colunas: [
       { id: 'chave', rotulo: rotuloGrupo, valor: (g) => g.chave },
       { id: 'scs', rotulo: 'SCs', num: true, valor: (g) => g.scs, formato: fmt.inteiro },
@@ -125,7 +127,7 @@ export function telaRegional(ctx) {
 
   const faixas = porFaixaDeDias(abertos);
   const graficoFaixas = bloco(
-    { titulo: 'SCs em aberto por tempo', subtitulo: 'Dias úteis desde a criação. Clique numa faixa para listar só as SCs dela abaixo.' },
+    { titulo: 'SCs em aberto por tempo', ajuda: 'Dias corridos desde a criação.' },
     barras({
       itens: faixas.map((f) => ({ id: f.id, rotulo: f.rotulo, valor: f.scs, cor: f.id === 'mais30' ? 'var(--st-critico)' : null, detalhe: [{ valor: fmt.inteiro(f.itens), rotulo: 'itens' }] })),
       formato: fmt.inteiro,
@@ -143,7 +145,7 @@ export function telaRegional(ctx) {
       onclick: () => { local.agrupar = id; ctx.redesenhar(); },
     }, rotulo)));
   const blocoGrupos = bloco(
-    { titulo: `Por ${rotuloGrupo.toLowerCase()}`, subtitulo: 'Clique numa linha para filtrar o painel inteiro.' },
+    { titulo: `Por ${rotuloGrupo.toLowerCase()}` },
     alternar,
     tabelaGrupos(grupos, rotuloGrupo, (valor) => ctx.filtrar(local.agrupar === 'regional' ? 'regional' : 'filial', valor)),
   );
@@ -201,8 +203,13 @@ export function telaRegional(ctx) {
       const atendida = estaAtendida(r.solicitacao);
       const rotulo = atendida ? `Expandir SC ${r.sc} (desmarcar atendida)` : `Marcar SC ${r.sc} como atendida (recolher)`;
       return el('button', {
-        type: 'button', class: 'olho', 'aria-label': rotulo, title: rotulo,
-        onclick: (e) => { e.stopPropagation(); alternarAtendida(r, !atendida); },
+        type: 'button', class: 'olho', 'aria-label': rotulo, title: rotulo, dataset: { sc: r.solicitacao },
+        onclick: (e) => {
+          e.stopPropagation();
+          alternarAtendida(r, !atendida);
+          // A linha foi recriada: o foco volta ao olho da mesma SC.
+          [...tabela.elemento.querySelectorAll('.olho')].find((b) => b.dataset.sc === String(r.solicitacao))?.focus();
+        },
       }, icone(atendida ? 'olho-fechado' : 'olho'));
     },
   }, ...COLUNAS_SCS] : COLUNAS_SCS;
@@ -243,10 +250,7 @@ export function telaRegional(ctx) {
     {
       titulo: 'SCs em aberto',
       acoes: botaoTelaCheia,
-      subtitulo: 'Itens agrupados por SC, da mais antiga para a mais nova.',
-      ajuda: atendidasLigadas
-        ? 'Já atendeu? Clique no olho ou dê dois cliques na linha (fora do número da SC) para recolher a SC numa linha só (fica salvo neste navegador). Excel e “Copiar tabela” trazem um item por linha.'
-        : 'Excel e “Copiar tabela” trazem um item por linha.',
+      ajuda: atendidasLigadas ? 'O olho ou dois cliques na linha recolhem a SC já atendida.' : null,
     },
     recortes,
     tabela.elemento,

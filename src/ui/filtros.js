@@ -1,7 +1,7 @@
 // Barra de filtros globais: uma linha acima de tudo; cada filtro abre uma lista de marcar.
 // Os filtros valem para todos os números da tela (cartões, gráficos e tabelas).
 // Marcar uma opção atualiza a barra no lugar (a lista continua aberta) e avisa o app.
-import { el, substituir, novoId } from './dom.js';
+import { el, substituir, novoId, normalizar } from './dom.js';
 import { FILTROS, filtroValeNaTela } from '../analise.js';
 
 let abertoAtual = null;
@@ -34,6 +34,7 @@ function ligarFechamento() {
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && abertoAtual) {
+      ev.preventDefault(); // sem isso o Esc também fecharia o <dialog> (janela Contratos) e o detalhe
       const { botao } = abertoAtual;
       fecharAberto();
       botao.focus();
@@ -87,17 +88,20 @@ export function listaDeMarcar({
     if (botaoLimpar) botaoLimpar.hidden = selecionados.size === 0;
   };
   const lista = el('div', { class: 'filtro-lista', role: 'group', 'aria-label': rotulo });
+  const semResultado = el('div', { role: 'status' });
 
   function desenharLista() {
-    const t = termo.toLowerCase();
+    const t = normalizar(termo);
+    const achados = valores.filter((v) => !t || normalizar(rotuloValor(v)).includes(t));
+    semResultado.textContent = achados.length || !t ? '' : 'Nenhuma opção encontrada.';
+    semResultado.className = semResultado.textContent ? 'filtro-nota' : '';
     // Redesenhar troca as caixas: devolve o foco à mesma opção (uso pelo teclado).
     const foco = lista.contains(document.activeElement) ? document.activeElement.value : null;
     substituir(lista,
       el('label', { class: 'filtro-opcao filtro-todos' },
         el('input', { type: 'checkbox', checked: todos(), value: '(todos)', onchange: alternarTodos }),
         el('span', {}, 'Todos')),
-      valores
-        .filter((v) => !t || String(rotuloValor(v)).toLowerCase().includes(t))
+      achados
         .map((v) => el('label', { class: 'filtro-opcao' },
           el('input', { type: 'checkbox', checked: marcado(v), value: v, onchange: () => alternar(v) }),
           el('span', {}, rotuloValor(v)))));
@@ -141,7 +145,7 @@ export function listaDeMarcar({
       type: 'search', name: `procurar-${id}`, autocomplete: 'off', spellcheck: 'false', class: 'campo', placeholder: `Procurar ${rotulo.toLowerCase()}`,
       'aria-label': `Procurar ${rotulo}`, oninput: (ev) => { termo = ev.target.value; desenharLista(); },
     }) : null,
-    lista);
+    lista, semResultado);
 
   // Fechou sem marcar nada: volta a mostrar o filtro que vale (Todos).
   const aoFechar = () => { if (nenhum) { nenhum = false; redesenhar(); } };

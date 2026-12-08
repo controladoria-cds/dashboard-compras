@@ -45,17 +45,17 @@ ligarTopoCompacto();
 ligarTema(document.getElementById('acao-tema'));
 
 function mostrarPeriodo(dados) {
-  const partes = [];
-  if (dados.periodo?.inicio) partes.push(`${formatarSerie(dados.periodo.inicio)} a ${formatarSerie(dados.periodo.fim)}`);
-  partes.push(`dados de ${new Date(dados.geradoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`);
+  const partes = [`Base de ${formatarSerie(dados.periodo?.execucao ?? dados.hoje)}`];
   // Painel antigo na Intranet: avisa quem lê (o selo fica amarelo, o texto diz quanto).
   const atraso = diasDesdeABase(dados.periodo?.execucao ?? dados.hoje, hojeSerie());
   const antigo = atraso >= BASE_ANTIGA_DIAS;
   if (antigo) partes.push(`${atraso} dias úteis atrás`);
   raiz.periodo.classList.toggle('selo-alerta', antigo);
   raiz.periodo.textContent = partes.join(' · ');
-  raiz.periodo.dataset.curto = antigo ? `Dados de ${atraso} dias úteis atrás` : ''; // topo compacto (base.css)
-  raiz.periodo.title = 'Dias em aberto e SLA calculados na data em que o painel foi gerado.';
+  raiz.periodo.dataset.curto = antigo ? `Base de ${atraso} dias úteis atrás` : ''; // topo compacto (base.css)
+  const periodo = dados.periodo?.inicio ? `Período: ${formatarSerie(dados.periodo.inicio)} a ${formatarSerie(dados.periodo.fim)}. ` : '';
+  const gerado = new Date(dados.geradoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  raiz.periodo.title = `${periodo}Painel gerado em ${gerado}; dias em aberto e SLA calculados nessa data.`;
   raiz.periodo.hidden = false;
 }
 

@@ -11,10 +11,11 @@ import { ligarDicaTexto } from './dica.js';
  * serie: valores das últimas bases (o último é o atual) para o mini gráfico; decorativo (os números
  * estão no cartão e na variação).
  */
-export function cartao({ rotulo, valor, detalhe = null, tom = null, variacao: v = null, icone = null, serie = null, valorTexto = false }) {
+export function cartao({ rotulo, valor, detalhe = null, tom = null, variacao: v = null, icone = null, serie = null, valorTexto = false, ajuda = null }) {
   return el('div', { class: `cartao${tom ? ` cartao-${tom}` : ''}` },
     el('div', { class: 'cartao-topo' },
       el('div', { class: 'cartao-rotulo' }, rotulo),
+      ajuda ? botaoDeAjuda(rotulo, ajuda) : null,
       icone ? el('span', { class: 'cartao-icone' }, desenharIcone(icone, 18)) : null),
     el('div', { class: `cartao-valor${valorTexto ? ' cartao-valor-texto' : ''}`, title: valorTexto ? valor : null }, valor),
     serie ? miniGrafico(serie) : null,
@@ -106,19 +107,21 @@ export function estadoVazio(texto, ctx = null, { acao = null } = {}) {
     botao ? el('button', { type: 'button', class: 'botao botao-sec botao-pequeno', onclick: botao.aoClicar }, botao.rotulo) : null);
 }
 
+/** "?" com a dica (hover e foco); o span oculto é lido pelo aria-describedby. */
+function botaoDeAjuda(titulo, ajuda) {
+  const idAjuda = novoId('ajuda');
+  const botao = el('button', { type: 'button', class: 'botao-ajuda', 'aria-label': `Ajuda: ${titulo}`, 'aria-describedby': idAjuda }, '?');
+  ligarDicaTexto(botao, ajuda);
+  // hidden: fora do fluxo de leitura; o aria-describedby ainda lê o texto ao focar o botão.
+  return [botao, el('span', { id: idAjuda, hidden: true }, ajuda)];
+}
+
 /**
  * Bloco com título, subtítulo opcional (uma frase curta), ações à direita do título (botões) e conteúdo.
  * ajuda: texto longo de como ler/usar, num botão "?" ao lado do título (dica no hover e no foco).
  */
 export function bloco({ titulo, subtitulo = null, ajuda = null, classe = '', acoes = null }, ...conteudo) {
-  let botaoAjuda = null;
-  if (ajuda) {
-    const idAjuda = novoId('ajuda');
-    const botao = el('button', { type: 'button', class: 'botao-ajuda', 'aria-label': `Ajuda: ${titulo}`, 'aria-describedby': idAjuda }, '?');
-    ligarDicaTexto(botao, ajuda);
-    // hidden: fora do fluxo de leitura; o aria-describedby ainda lê o texto ao focar o botão.
-    botaoAjuda = [botao, el('span', { id: idAjuda, hidden: true }, ajuda)];
-  }
+  const botaoAjuda = ajuda ? botaoDeAjuda(titulo, ajuda) : null;
   return el('section', { class: `bloco ${classe}`.trim() },
     el('header', { class: 'bloco-cabecalho' },
       el('div', { class: 'bloco-titulos' },

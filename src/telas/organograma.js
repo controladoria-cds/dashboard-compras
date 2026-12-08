@@ -87,7 +87,7 @@ export function nomesDasFiliais(registros = []) {
 export function telaOrganograma(ctx) {
   const nomes = nomesDasFiliais(ctx?.registros);
   return el('div', { class: 'tela' }, bloco(
-    { titulo: "Organograma Suprimentos CD's", subtitulo: 'Quem compra para cada filial. Código e nome da filial como nas outras telas; o nome completo aparece ao passar o mouse.' },
+    { titulo: "Organograma Suprimentos CD's" },
     el('div', { class: 'org-arvore', tabindex: '0', role: 'region', 'aria-label': 'Organograma' }, el('ul', { class: 'org-nivel' }, ramo(ARVORE, nomes))),
   ));
 }

@@ -39,9 +39,9 @@ export function telaSaving(ctx) {
   const porMes = savingPorMes(regs);
 
   const cartoes = linhaDeCartoes(
-    cartao({ icone: 'carrinho', rotulo: 'Total comprado', valor: fmt.moedaCompacta(r.total), detalhe: `${fmt.moedaCentavos(r.total)} em pedidos c/ impostos` }),
+    cartao({ icone: 'carrinho', rotulo: 'Total comprado', valor: fmt.moedaCompacta(r.total), detalhe: `${fmt.moedaCentavos(r.total)} c/ impostos` }),
     cartao({ icone: 'moeda', rotulo: 'Economia', valor: fmt.moedaCompacta(r.economia), detalhe: fmt.moedaCentavos(r.economia) }),
-    cartao({ icone: 'porcentagem', rotulo: '% Saving', valor: fmt.pctFino(r.pct), detalhe: 'Economia ÷ (total comprado + economia)' }),
+    cartao({ icone: 'porcentagem', rotulo: '% Saving', valor: fmt.pctFino(r.pct), ajuda: 'Economia ÷ (total comprado + economia).' }),
     cartao({ icone: 'lista', rotulo: 'Itens com saving', valor: fmt.inteiro(r.itensComSaving), detalhe: `de ${fmt.qtd(regs.length, 'item', 'itens')}` }),
   );
 
@@ -60,6 +60,7 @@ export function telaSaving(ctx) {
       titulo: 'Saving por filial', linhas: porFilial, pesquisa: false, ordem: { coluna: 'total', desc: true },
       nomeArquivo: 'saving-por-filial.csv', recolhida: true, colunas: colunasSaving('Filial'), rodape: rodapeSaving('Total geral'),
       aoClicarLinha: (g) => ctx.filtrar('filial', g.chave),
+      tituloLinha: 'Clique para filtrar',
     }).elemento,
   );
 
@@ -89,6 +90,7 @@ export function telaSaving(ctx) {
       titulo: 'Saving por comprador', linhas: porComprador, pesquisa: false, ordem: { coluna: 'economia', desc: true },
       nomeArquivo: 'saving-por-comprador.csv', colunas: colunasSaving('Comprador'), rodape: rodapeSaving('Total geral'),
       aoClicarLinha: (g) => ctx.filtrar('comprador', g.chave),
+      tituloLinha: 'Clique para filtrar',
     }).elemento,
   );
 

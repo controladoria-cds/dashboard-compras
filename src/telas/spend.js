@@ -16,15 +16,15 @@ export function telaSpend(ctx) {
   const porMes = savingPorMes(ctx.registros);
 
   const cartoes = linhaDeCartoes(
-    cartao({ icone: 'moeda', rotulo: 'Spend', valor: fmt.moedaCompacta(r.total), detalhe: `${fmt.moedaCentavos(r.total)} em OFs c/ impostos` }),
-    cartao({ icone: 'carrinho', rotulo: 'OFs', valor: fmt.inteiro(r.ofs), detalhe: `Pedidos distintos em ${fmt.qtd(r.filiais, 'filial', 'filiais')}` }),
-    cartao({ icone: 'tendencia', rotulo: 'Média por OF', valor: fmt.moedaCompacta(r.ofs ? r.total / r.ofs : null), detalhe: 'Spend ÷ OFs' }),
+    cartao({ icone: 'moeda', rotulo: 'Spend', valor: fmt.moedaCompacta(r.total), detalhe: `${fmt.moedaCentavos(r.total)} c/ impostos` }),
+    cartao({ icone: 'carrinho', rotulo: 'OFs', valor: fmt.inteiro(r.ofs), detalhe: `em ${fmt.qtd(r.filiais, 'filial', 'filiais')}` }),
+    cartao({ icone: 'tendencia', rotulo: 'Média por OF', valor: fmt.moedaCompacta(r.ofs ? r.total / r.ofs : null) }),
     // Nome da filial como valor e a fatia no detalhe (17/11/2026: "100%" sozinho não dizia qual filial).
     cartao({ icone: 'predio', rotulo: 'Maior filial', valor: r.maior?.chave ?? '-', valorTexto: true, detalhe: r.maior ? `${fmt.pct(r.maior.pct)} do spend · ${fmt.moeda(r.maior.valor)}` : null }),
   );
 
   const filiais = bloco(
-    { titulo: 'Spend por filial', subtitulo: 'Valor das OFs c/ impostos e % do total. Clique numa filial para filtrar o painel.' },
+    { titulo: 'Spend por filial' },
     barras({
       itens: porFilial.map((g) => ({
         id: g.chave, rotulo: g.chave, valor: g.valor,
@@ -45,6 +45,7 @@ export function telaSpend(ctx) {
       ],
       rodape: () => ['Total geral', fmt.moedaCentavos(r.total), fmt.pct(1), fmt.inteiro(r.ofs)],
       aoClicarLinha: (g) => ctx.filtrar('filial', g.chave),
+      tituloLinha: 'Clique para filtrar',
     }).elemento,
   );
 

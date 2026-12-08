@@ -89,13 +89,11 @@ export function telaCompradores(ctx) {
   const cartoes = linhaDeCartoes(
     cartao({
       icone: 'pacote', rotulo: 'Pré-pedidos', valor: fmt.inteiro(pre.totalGeral),
-      detalhe: descreverPeriodo() ? `Criados ${descreverPeriodo()} (data do pré-pedido). Só compradores do de-para`
-        : 'Distintos, só compradores do de-para, como na planilha (SC sem pré-pedido conta 1)',
+      detalhe: descreverPeriodo() ? `Criados ${descreverPeriodo()}` : null,
     }),
-    cartao({ icone: 'documento', rotulo: 'SCs no período', valor: fmt.inteiro(porStatus.totalGeral), detalhe: `${descreverPeriodo() ? `Criadas ${descreverPeriodo()}. ` : ''}${fmt.qtd(porStatus.linhas.length, 'comprador', 'compradores')} (inclui "-" e Pendente)` }),
+    cartao({ icone: 'documento', rotulo: 'SCs no período', valor: fmt.inteiro(porStatus.totalGeral), detalhe: `${descreverPeriodo() ? `Criadas ${descreverPeriodo()}. ` : ''}${fmt.qtd(porStatus.linhas.length, 'comprador', 'compradores')}` }),
     cartao({
       icone: 'usuario', rotulo: 'SCs sem comprador (Pendente)', valor: fmt.inteiro(pendente?.total ?? 0), tom: pendente?.total ? 'alerta' : null,
-      detalhe: 'Itens sem “Selecionado por” no ME',
     }),
     cartao({
       icone: 'alerta', rotulo: 'Itens em aberto fora do prazo', valor: fmt.inteiro(aberto.fora), tom: aberto.fora ? 'critico' : null,
@@ -105,7 +103,7 @@ export function telaCompradores(ctx) {
 
   const series = porStatus.status.map((s) => ({ id: s, rotulo: s, cor: corDoStatus(s) }));
   const grafico = bloco(
-    { titulo: 'SCs por comprador e status', subtitulo: 'SCs distintas.',
+    { titulo: 'SCs por comprador e status',
       ajuda: 'Uma SC com itens em status diferentes aparece em cada status, mas conta uma vez no total.' },
     barrasEmpilhadas({
       series,
@@ -130,8 +128,8 @@ export function telaCompradores(ctx) {
   );
 
   const prePedidos = bloco(
-    { titulo: 'Pré-pedidos por comprador e regional', subtitulo: 'QTD Pré-Pedido da planilha: números de pré-pedido distintos.',
-      ajuda: 'Como na planilha: só os compradores do de-para (“-” e Pendente ficam de fora) e as SCs sem pré-pedido contam como 1 em cada grupo. O número ao lado da barra é o total do comprador: um pré-pedido em duas regionais conta uma vez. Com período, conta os pré-pedidos criados nas datas (pela data do pré-pedido, não da SC); aí a SC sem pré-pedido não entra.' },
+    { titulo: 'Pré-pedidos por comprador e regional',
+      ajuda: 'Só compradores cadastrados; sem período, SC sem pré-pedido conta 1 em cada grupo.' },
     pre.linhas.length ? barrasEmpilhadas({
       series: pre.regionais.map((r) => ({ id: r, rotulo: r, cor: corDaRegional(r) })),
       categorias: pre.linhas.map((l) => ({ rotulo: l.comprador, partes: l.porRegional, total: l.total })),

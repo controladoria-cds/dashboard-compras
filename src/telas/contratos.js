@@ -89,11 +89,9 @@ function cartoesDaAba(linhas, hoje, rotuloTotal) {
     cartao({ icone: 'check', rotulo: 'Ativos', valor: fmt.inteiro(r.ativos), detalhe: r.emRenovacao ? `${fmt.inteiro(r.emRenovacao)} em renovação` : null }),
     cartao({
       icone: 'relogio', rotulo: `Vencem em até ${PRAZO_AVISO_DIAS} dias`, valor: fmt.inteiro(r.vencem), tom: r.vencem ? 'alerta' : null,
-      detalhe: 'Pelo fim do contrato, sem os inativos',
     }),
     cartao({
       icone: 'alerta', rotulo: 'Fim já passou', valor: fmt.inteiro(r.vencidos), tom: r.vencidos ? 'critico' : null,
-      detalhe: 'Fim antes de hoje e status diferente de INATIVO',
     }),
   );
 }
@@ -137,8 +135,7 @@ function desenharAba(aba, quadro, opcoes) {
     temFim && aba.id !== 'inativos' ? cartoesDaAba(quadro.linhas, opcoes.hoje, aba.id === 'me' ? 'Contratos ME' : 'Contratos') : null,
     bloco({
       titulo: aba.rotulo,
-      subtitulo: temFim ? 'Ordenada pelo prazo: o que vence primeiro fica no topo.' : null,
-      ajuda: 'Pesquise por fornecedor, CNPJ, objeto ou filial. Clique no cabeçalho para ordenar. “Colunas” esconde colunas da tela; Excel e “Copiar tabela” trazem todas.',
+      ajuda: temFim && aba.id !== 'inativos' ? 'Vencimentos e atrasos não contam contratos inativos.' : null,
     }, filtros, tabela.elemento));
 }
 

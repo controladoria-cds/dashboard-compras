@@ -8,6 +8,11 @@ function obterCaixa() {
   if (!caixa) {
     caixa = el('div', { class: 'dica', role: 'tooltip', hidden: true, style: { left: '0', top: '0' } });
     document.body.append(caixa);
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape' || caixa.hidden) return;
+      ev.preventDefault();
+      caixa.hidden = true;
+    }, true);
   }
   return caixa;
 }

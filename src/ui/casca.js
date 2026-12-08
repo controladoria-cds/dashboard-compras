@@ -3,6 +3,7 @@
 // Não importa configuração nem regras de importação: entra no painel publicado.
 import { el, substituir, icone } from './dom.js';
 import { esconderDica } from './dica.js';
+import { fecharDetalhe } from './detalhe.js';
 import { esqueleto } from './cartoes.js';
 import { barraDeFiltros } from './filtros.js';
 import { aplicarFiltros, opcoesDosFiltros, FILTROS, filtroValeNaTela } from '../analise.js';
@@ -143,6 +144,7 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
 
   function trocarAba(id) {
     if (estado.aba === id) return;
+    fecharDetalhe(false); // o foco fica na aba
     estado.aba = id;
     gravarAbaNaUrl(id);
     aoTrocarAba?.(id);

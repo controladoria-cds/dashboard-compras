@@ -1,7 +1,7 @@
 // Tabela com ordenação por coluna, pesquisa, paginação, linha de total, "Copiar tabela" e "Exportar Excel".
 // Partes em módulos próprios: tabela-exportar.js (copiar, baixar), tabela-xlsx.js (Excel), tabela-larguras.js (larguras e
 // caber na largura), tabela-colunas.js (colunas ocultas), tabela-densidade.js (botão "Compacta").
-import { el, substituir, novoId, icone } from './dom.js';
+import { el, substituir, novoId, icone, normalizar } from './dom.js';
 import { textoDaCelula, exportaveis, gerarTsv, baixar, copiarTexto, podeExportar } from './tabela-exportar.js';
 import { gerarXlsx, TIPO_XLSX } from './tabela-xlsx.js';
 import { criarLarguras, criarAjuste } from './tabela-larguras.js';
@@ -34,8 +34,6 @@ export function ordenarLinhas(linhas, col, desc) {
   return itens.map((x) => x.l);
 }
 
-const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 /**
  * colunas: [{ id, rotulo, valor(linha), formato?(valor), tipo?: 'data', num?: bool, centro?: bool,
  *            exibir?(linha) -> Node|texto, classe?(linha) -> string, titulo?,
@@ -46,7 +44,7 @@ const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '
  *            fixa?: bool (nunca encolhe em caberNaLargura: valores em R$) }]
  * opções: titulo (legenda acessível), ordem { coluna, desc }, porPagina, pesquisa, nomeArquivo,
  *         rodape(linhas) -> [texto por coluna], vazio (texto sem linhas, ou função que o devolve), aoClicarLinha(linha),
- *         aoDuploClique(linha), classeLinha(linha) -> string,
+ *         aoDuploClique(linha), classeLinha(linha) -> string, tituloLinha (title das linhas),
  *         grupo { chave(linha), colunas: [ids], nome: ['SC', 'SCs'] }: linhas da mesma chave ficam
  *         juntas (na ordem da 1ª que aparece), as colunas do grupo só na 1ª linha (como a tabela
  *         dinâmica da planilha) e a paginação conta grupos. Excel e "Copiar tabela" repetem tudo.
@@ -74,7 +72,7 @@ const COLUNAS_DE_CODIGO = new Set(['sc', 'of', 'filial', 'codigo']);
 export function criarTabela(opcoes) {
   const {
     colunas, titulo, porPagina = 50, pesquisa = true, nomeArquivo = 'tabela.csv', rodape, vazio = 'Nenhuma linha neste recorte.',
-    aoClicarLinha, aoDuploClique, classeLinha, grupo, caberNaLargura = false, escolherColunas = false, xlsx, recolhida = false,
+    aoClicarLinha, aoDuploClique, classeLinha, tituloLinha, grupo, caberNaLargura = false, escolherColunas = false, xlsx, recolhida = false,
   } = opcoes;
   const pesquisaveis = exportaveis(colunas);
   const idTabela = novoId('tab');
@@ -84,7 +82,7 @@ export function criarTabela(opcoes) {
   const idPesquisa = novoId('pesq');
   let relogioBusca;
   const campoPesquisa = pesquisa ? el('input', {
-    type: 'search', id: idPesquisa, name: idPesquisa, class: 'campo', placeholder: 'Pesquisar na tabela…',
+    type: 'search', id: idPesquisa, name: idPesquisa, class: 'campo', placeholder: 'Pesquisar',
     autocomplete: 'off', spellcheck: 'false', 'aria-label': `Pesquisar em ${titulo}`,
     // Espera ~150 ms parado: tabela grande não refaz a conta a cada tecla.
     oninput: (ev) => {
@@ -109,9 +107,12 @@ export function criarTabela(opcoes) {
   async function copiar() {
     aplicarBuscaPendente();
     const ok = await copiarTexto(gerarTsv(colunas, linhasVisiveis()));
-    aviso.textContent = ok ? 'Copiado: cole no Excel' : 'Não foi possível copiar';
+    avisar(ok ? 'Copiado: cole no Excel' : 'Não foi possível copiar');
+  }
+  function avisar(texto, ms = 2500) {
+    aviso.textContent = texto;
     clearTimeout(aviso.relogio);
-    aviso.relogio = setTimeout(() => { aviso.textContent = ''; }, 2500);
+    aviso.relogio = setTimeout(() => { aviso.textContent = ''; }, ms);
   }
   const TITULO_COPIAR = 'Copia as linhas filtradas para colar no Excel';
   const botaoExcel = podeExportar() ? el('button', {
@@ -122,6 +123,8 @@ export function criarTabela(opcoes) {
       try {
         const planilha = await gerarXlsx(colunas, linhasVisiveis(), { aba: xlsx ?? titulo });
         baixar(nomeArquivo.replace(/\.csv$/i, '') + '.xlsx', planilha, TIPO_XLSX);
+      } catch {
+        avisar('Não foi possível gerar o Excel. Use Copiar tabela.', 8000);
       } finally {
         botaoExcel.disabled = false;
       }
@@ -189,6 +192,7 @@ export function criarTabela(opcoes) {
             // 1º clique: números do maior para o menor, texto de A a Z; clique de novo inverte.
             estado.ordem = ativa ? { coluna: c.id, desc: !estado.ordem.desc } : { coluna: c.id, desc: !!c.num };
             render();
+            cabeca.querySelector(`th.c-${indice.get(c)} .th-botao`)?.focus(); // o th foi recriado
           },
         }, c.rotulo, el('span', { class: 'th-seta', 'aria-hidden': 'true' }, ativa ? (estado.ordem.desc ? '▼' : '▲') : '')));
     })));
@@ -249,6 +253,7 @@ export function criarTabela(opcoes) {
           ig % 2 ? 'faixa' : '', aoClicarLinha ? 'clicavel' : '', grupo && i === 0 ? 'grupo-inicio' : '',
           grupo && i < visiveis.length - 1 ? 'grupo-continua' : '', rec ? 'grupo-recolhido' : '', classeLinha?.(l) ?? '',
         ].join(' ').trim() || null,
+        title: tituloLinha ?? null,
         // Clique em botão/link/campo da linha (olho, copiar) ou na coluna semDuploClique (SC) não conta como clique na linha.
         onclick: aoClicarLinha ? (e) => { if (!e.target.closest('button, a, input, [data-sem-duplo-clique]')) aoClicarLinha(l); } : null,
         // Teclado: tabindex móvel (só uma linha na ordem de Tab; setas trocam); Enter/Espaço na própria linha = clique.
@@ -294,7 +299,15 @@ export function criarTabela(opcoes) {
     desenharPaginacao(paginacao, {
       pagina: estado.pagina, paginas,
       texto: `${(inicio + 1).toLocaleString('pt-BR')}–${Math.min(inicio + porPagina, grupos.length).toLocaleString('pt-BR')} de ${grupo ? plural(grupos.length, grupo.nome) : grupos.length.toLocaleString('pt-BR')}`,
-      irPara: (p) => { estado.pagina = p; render(); },
+      irPara: (p) => {
+        const avancou = p > estado.pagina;
+        estado.pagina = p;
+        render();
+        // Os botões são recriados: devolve o foco (no fim ou no começo, ao outro).
+        const [anterior, proxima] = paginacao.querySelectorAll('button');
+        const [mesmo, outro] = avancou ? [proxima, anterior] : [anterior, proxima];
+        (mesmo?.disabled ? outro : mesmo)?.focus();
+      },
     });
     ajuste.pedir();
     mostrarRecolhida?.();

@@ -78,8 +78,16 @@ function editorDeLista(secao, linhas) {
     }))),
     el('td', {}, el('button', {
       type: 'button', class: 'botao botao-link', 'aria-label': `Remover linha ${i + 1} de ${secao.titulo}`,
-      onclick: () => { linhas.splice(i, 1); desenhar(); },
+      onclick: () => {
+        linhas.splice(i, 1);
+        desenhar();
+        (corpo.querySelectorAll('button')[i] ?? adicionar).focus();
+      },
     }, 'Remover')))));
+  const adicionar = el('button', {
+    type: 'button', class: 'botao botao-sec botao-pequeno',
+    onclick: () => { linhas.push(secao.nova()); desenhar(); corpo.lastElementChild?.querySelector('input')?.focus(); },
+  }, `Adicionar em ${secao.titulo.split(' ')[0]}`);
   desenhar();
   return el('section', { class: 'config-secao' },
     el('h3', {}, secao.titulo),
@@ -88,10 +96,7 @@ function editorDeLista(secao, linhas) {
       el('table', { class: 'tabela tabela-edicao' },
         el('thead', {}, el('tr', {}, secao.campos.map((c) => el('th', { scope: 'col' }, c.rotulo)), el('th', {}, el('span', { class: 'so-leitor' }, 'Ações')))),
         corpo)),
-    el('button', {
-      type: 'button', class: 'botao botao-sec botao-pequeno',
-      onclick: () => { linhas.push(secao.nova()); desenhar(); corpo.lastElementChild?.querySelector('input')?.focus(); },
-    }, `Adicionar em ${secao.titulo.split(' ')[0]}`));
+    adicionar);
 }
 
 /**

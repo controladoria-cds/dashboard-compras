@@ -38,7 +38,7 @@ test('cartões mostram a variação desde a base de outro dia (e lembram ao reca
 test('detalhe da SC ao clicar, densidade compacta e comparação de períodos', async ({ page }) => {
   await importarBase(page);
   await page.getByRole('tab', { name: 'Regional' }).click();
-  const lista = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const lista = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   await lista.locator('tbody tr', { hasText: '1000002' }).first().getByText('Em Cotação').click();
   const detalhe = page.locator('.detalhe-sc');
   await expect(detalhe.locator('h2')).toHaveText('SC 1000002');
@@ -151,7 +151,8 @@ test('arrastar o arquivo para a caixa importa', async ({ page }) => {
 
 test('Regional: cartões, período, faixa e filtro por clique', async ({ page }) => {
   await importarBase(page);
-  await expect(page.locator('#periodo')).toContainText('12/09/2026 a 11/11/2026');
+  await expect(page.locator('#periodo')).toContainText('Base de 11/11/2026');
+  await expect(page.locator('#periodo')).toHaveAttribute('title', /12\/09\/2026 a 11\/11\/2026/);
   await expect(valorDoCartao(page, 'SCs em aberto')).toHaveText('2');
   await expect(page.locator('.cartao', { hasText: 'SCs em aberto sem pré-pedido' }).locator('.cartao-detalhe')).toHaveText('de 2 em aberto; nenhuma em pré-pedido');
   // SLA por SC: 1 SC fora (2 itens) e 1 no prazo.
@@ -160,7 +161,7 @@ test('Regional: cartões, período, faixa e filtro por clique', async ({ page })
   await expect(valorDoCartao(page, 'SLA no prazo')).toHaveText('50%');
 
   // Lista agrupada por SC: dados da SC só na 1ª linha (como a tabela dinâmica da planilha).
-  const lista = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const lista = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   await expect(lista.locator('.tabela-contagem')).toHaveText('2 SCs, 3 itens');
   const linhas = lista.locator('tbody tr');
   await expect(lista.locator('thead th')).toHaveText(['Atendida', /^Dias da aprovação/, 'SC', 'Data Aprovação', 'Prioridade', 'Status', 'Produto', 'Código', 'Qtd.', 'Solicitante', 'Filial', 'Nome da filial', 'Comprador', 'Regional']);
@@ -210,7 +211,7 @@ test('Regional: cartões, período, faixa e filtro por clique', async ({ page })
 
 test('olho e duplo clique recolhem SC atendida numa linha; desfazer e expandir', async ({ page }) => {
   await importarBase(page);
-  const lista = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const lista = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   const contagem = lista.locator('.tabela-contagem');
   const linhas = lista.locator('tbody tr');
   await expect(contagem).toHaveText('2 SCs, 3 itens');
@@ -259,7 +260,7 @@ test('olho e duplo clique recolhem SC atendida numa linha; desfazer e expandir',
 
 test('lista de SCs em tela cheia: só pelo botão, Esc (depois da lista de marcar), não abre sozinha', async ({ page }) => {
   await importarBase(page);
-  const lista = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const lista = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   await expect(lista).not.toHaveClass(/tela-cheia/); // importar mostra a tela normal
   await lista.getByRole('button', { name: 'Tela cheia' }).click();
   await expect(lista).toHaveClass(/tela-cheia/);
@@ -292,7 +293,7 @@ test('lista de SCs: cabe na largura e oculta colunas (lembrado)', async ({ page 
   await page.addInitScript(() => localStorage.setItem('dashboard-compras:larguras:scs-em-aberto.csv',
     JSON.stringify({ descricao: 600, solicitante: 400, nomeFilial: 300 })));
   await importarBase(page);
-  const lista = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const lista = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   const rolagem = lista.locator('.tabela-rolagem');
   const semRolarParaOLado = async () => rolagem.evaluate((r) => r.scrollWidth <= r.clientWidth + 1);
   await expect.poll(semRolarParaOLado).toBe(true);
@@ -338,7 +339,7 @@ test('largura da coluna: arrastar, setas, autoajuste com dois cliques, lembrada 
   // fontes são mais largas e, em 1280 px, a lista passaria da janela).
   await page.setViewportSize({ width: 1920, height: 1000 });
   await importarBase(page);
-  const lista = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const lista = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   const th = lista.locator('thead th', { hasText: 'Produto' });
   const alca = th.locator('.th-alca');
   const largura = async () => Math.round((await th.boundingBox()).width);
@@ -477,7 +478,7 @@ test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', asyn
   await page.getByRole('tab', { name: 'Atendimento' }).click();
   await expect(valorDoCartao(page, 'Itens em aberto')).toHaveText('3');
   // Itens da mesma SC juntos: 2 SCs, 3 itens; a SC com 2 itens mostra o número só na 1ª linha.
-  const atendimento = page.locator('.bloco', { hasText: 'Itens agrupados por SC, da mais antiga' });
+  const atendimento = page.locator('.bloco', { hasText: 'Itens em aberto' });
   await expect(atendimento.locator('.tabela-contagem')).toHaveText('2 SCs, 3 itens');
   await expect(atendimento.locator('tbody tr.grupo-inicio')).toHaveCount(2);
   // Cartões de SLA contam SCs: os 2 itens fora são da mesma SC.
@@ -516,7 +517,7 @@ test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', asyn
 test('Entrega: sem Follow-Up avisa; com Follow-Up mostra OFs por status', async ({ page }) => {
   await importarBase(page);
   await page.getByRole('tab', { name: 'Entrega' }).click();
-  await expect(page.locator('.estado-vazio')).toContainText('Sem a base Follow-Up');
+  await expect(page.locator('.estado-vazio')).toContainText('Falta o Follow-Up.xlsx.');
 
   await page.locator('#acao-importar').click();
   await page.locator('dialog input[data-tipo="followUp"]').setInputFiles(await arquivoFollowUp());
@@ -597,7 +598,7 @@ test('bases ficam salvas no navegador e a aba é lembrada', async ({ page }) => 
 test('"Exportar Excel": um botão só por tabela, sem CSV, baixa .xlsx com as linhas', async ({ page }) => {
   await importarBase(page);
   await expect(page.getByRole('button', { name: /Exportar CSV|Exportar \.xlsx/ })).toHaveCount(0);
-  const bloco = page.locator('.bloco', { hasText: 'Itens agrupados por SC' });
+  const bloco = page.locator('.bloco', { has: page.getByRole('heading', { name: 'SCs em aberto', exact: true }) });
   await expect(bloco.getByRole('button', { name: 'Exportar Excel' })).toHaveCount(1);
   const [download] = await Promise.all([page.waitForEvent('download'), bloco.getByRole('button', { name: 'Exportar Excel' }).click()]);
   expect(download.suggestedFilename()).toBe('scs-em-aberto.xlsx');
@@ -647,7 +648,7 @@ test('configuração: "Reimportar bases" lê a cópia do arquivo escolhido por c
   await page.getByLabel(`Filiais, linha ${n}, Regional`).fill('Regional Nova');
   const escolha = page.waitForEvent('filechooser', { timeout: 1000 }).then(() => true, () => false);
   await page.getByRole('button', { name: 'Reimportar bases' }).click();
-  await expect(page.locator('.config-avisos')).toContainText('Base: base.xlsx, 5 linhas das filiais do de-para');
+  await expect(page.locator('.config-avisos')).toContainText('Base: base.xlsx, 5 linhas das filiais cadastradas');
   expect(await escolha).toBe(false); // não pediu arquivo
   await page.getByRole('button', { name: 'Fechar configuração' }).click();
   await expect(valorDoCartao(page, 'SCs em aberto')).toHaveText('3');

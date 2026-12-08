@@ -22,9 +22,11 @@ import { caixasDeImportacao } from './telas/importacao.js';
 import { abrirConfiguracao } from './telas/configuracao.js';
 import { TELAS_PUBLICAS, reiniciarTelas } from './telas/publicas.js';
 import { ligarAtendidas } from './telas/regional.js';
+import { entregaNoApp } from './telas/entrega.js';
 import { telaCompradores, filtrosCompradores } from './telas/compradores.js';
 import { gerarPainel, NOME_DO_ARQUIVO } from './painel/gerar.js';
 
+entregaNoApp();
 ligarAtendidas(); // olho "atendida" na lista de SCs: só no app da equipe, não no painel publicado
 
 // Ordem das abas da planilha antiga; SCs por Comprador (interna) depois da Regional. As internas
@@ -52,9 +54,7 @@ const nav = criarNavegador({
   chaveFiltros: 'filtros',
   telaVazia: () => (carregando ? esqueleto('Abrindo as bases salvas…') : el('div', { class: 'boas-vindas' },
     el('h2', {}, 'Importe as bases do ME'),
-    el('p', { class: 'texto-fraco' },
-      'Use o favorito do navegador para baixar as duas bases e escolha os arquivos abaixo. ',
-      'Tudo é lido e calculado neste computador; nada é enviado.'),
+    el('p', { class: 'texto-fraco' }, 'Os arquivos ficam neste computador.'),
     caixasDeImportacao({ estado, aoImportar: bases.importar }))),
 });
 
@@ -82,19 +82,18 @@ function desenharPeriodo() {
   const m = estado.base?.meta;
   if (!m) { raiz.periodo.hidden = true; return; }
   const g = m.dadosGerais;
-  const partes = [g.inicio ? `${formatarSerie(g.inicio)} a ${formatarSerie(g.fim)}` : 'Período não informado'];
-  if (g.execucao) partes.push(`ME de ${formatarSerie(g.execucao)}`);
+  const partes = [g.execucao ? `Base de ${formatarSerie(g.execucao)}` : 'Base sem data'];
   // Base antiga: aviso em texto no próprio selo (amarelo só reforça).
   const atraso = diasDesdeABase(g.execucao, estado.hoje);
   const antiga = atraso >= BASE_ANTIGA_DIAS;
-  if (antiga) partes.push(`${atraso} dias úteis atrás: atualize as bases`);
+  if (antiga) partes.push(`${atraso} dias úteis atrás`);
   const texto = partes.join(' · ');
   if (raiz.periodo.textContent !== texto) raiz.periodo.textContent = texto;
   raiz.periodo.classList.toggle('selo-alerta', antiga);
   // Topo compacto (ao rolar): só o aviso curto, para as abas caberem (base.css).
   raiz.periodo.dataset.curto = antiga ? `Base de ${atraso} dias úteis atrás` : '';
-  raiz.periodo.title = [antiga ? raiz.periodo.textContent : '', m.hoje !== estado.hoje ? 'Dias em aberto e SLA recalculados para hoje.' : '']
-    .filter(Boolean).join('. ');
+  raiz.periodo.title = [g.inicio ? `Período: ${formatarSerie(g.inicio)} a ${formatarSerie(g.fim)}.` : '', m.hoje !== estado.hoje ? 'Dias em aberto e SLA recalculados para hoje.' : '']
+    .filter(Boolean).join(' ');
   raiz.periodo.hidden = false;
 }
 
@@ -124,7 +123,7 @@ function abrirImportacao() {
     id: 'titulo-importar',
     titulo: 'Atualizar bases',
     corpo: [
-      el('p', { class: 'texto-fraco' }, 'Escolha os arquivos novos baixados do ME. A base anterior é substituída. A planilha de contratos é opcional.'),
+      el('p', { class: 'texto-fraco' }, 'A base anterior é substituída.'),
       caixasDeImportacao({ estado, aoImportar: bases.importar }),
     ],
   });

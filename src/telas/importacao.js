@@ -4,9 +4,9 @@ import { el } from '../ui/dom.js';
 import * as fmt from '../ui/formatos.js';
 
 const ARQUIVOS = [
-  { tipo: 'base', titulo: 'Base', dica: 'base.xlsx (Relatório de Requisição - Friboi V2)', vazio: 'Escolha ou arraste o arquivo' },
-  { tipo: 'followUp', titulo: 'Follow-Up', dica: 'Follow-Up.xlsx (Follow-up - Friboi)', vazio: 'Opcional: sem ele, a aba Entrega fica vazia' },
-  { tipo: 'contratos', titulo: 'Contratos (anexo)', dica: 'CONTROLE DE CONTRATOS.xlsx', vazio: 'Opcional: abre na janela Contratos (botão no topo)' },
+  { tipo: 'base', titulo: 'Base', dica: 'base.xlsx (Relatório de Requisição - Friboi V2)', vazio: 'Obrigatório' },
+  { tipo: 'followUp', titulo: 'Follow-Up', dica: 'Follow-Up.xlsx (Follow-up - Friboi)', vazio: 'Opcional' },
+  { tipo: 'contratos', titulo: 'Contratos', dica: 'CONTROLE DE CONTRATOS.xlsx', vazio: 'Opcional' },
 ];
 
 // Clique na caixa: só o seletor comum do <input type="file">. O seletor do navegador com pasta lembrada
@@ -21,7 +21,7 @@ export function situacaoDaBase(dados) {
   const quando = dados.salvoEm ? new Date(dados.salvoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : null;
   const linhas = m.tipo === 'contratos'
     ? `${fmt.inteiro(m.linhas)} linhas em ${Object.keys(dados.abas).length} abas`
-    : `${fmt.inteiro(dados.registros.length)} linhas das filiais do de-para`;
+    : `${fmt.inteiro(dados.registros.length)} linhas das filiais cadastradas`;
   return `${m.arquivo ?? 'arquivo'}: ${linhas}${quando ? ` · importado em ${quando}` : ''}`;
 }
 
@@ -34,7 +34,7 @@ export function caixasDeImportacao({ estado, aoImportar }) {
     const situacao = situacaoDaBase(estado[a.tipo]);
     const status = el('span', { class: 'arquivo-status', 'aria-live': 'polite' },
       situacao ?? a.vazio);
-    const barra = el('progress', { max: '1', value: '0', hidden: true });
+    const barra = el('progress', { max: '1', value: '0', hidden: true, 'aria-label': `Lendo ${a.titulo}` });
     // Nome próprio: o rótulo em volta também tem o botão Cancelar, que não deve entrar no nome do campo.
     const entrada = el('input', { type: 'file', accept: '.xlsx', 'aria-label': `${a.titulo}: ${a.dica}`, dataset: { tipo: a.tipo } });
     // Contratos é lido de uma vez, sem worker: não há o que cancelar.
@@ -57,10 +57,14 @@ export function caixasDeImportacao({ estado, aoImportar }) {
       status.textContent = `Lendo ${arquivo.name}…`;
       barra.hidden = false;
       barra.value = 0;
+      // Percentual fora do aria-live: o leitor de tela anuncia só a fase e o fim.
+      let faseAtual = null;
+      const percentual = el('span', { 'aria-hidden': 'true' });
       try {
         const dados = await aoImportar(a.tipo, arquivo, (fracao, fase) => {
           barra.value = fracao;
-          status.textContent = `${fase}: ${Math.round(fracao * 100)}%`;
+          if (fase !== faseAtual) { faseAtual = fase; status.replaceChildren(fase, percentual); }
+          percentual.textContent = `: ${Math.round(fracao * 100)}%`;
         }, controle.signal);
         caixa.dataset.estado = 'ok';
         status.textContent = `${situacaoDaBase(dados)} · ${(dados.meta.duracaoMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`;

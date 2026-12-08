@@ -44,7 +44,7 @@ test('painel aberto como arquivo: telas públicas (sem Compradores), sem dados i
   await painel.goto(pathToFileURL(caminho).href);
   await expect(painel.getByRole('tab')).toHaveText(TELAS);
   await expect(cartao(painel, 'SCs em aberto')).toHaveText('2');
-  await expect(painel.locator('#periodo')).toContainText('dados de');
+  await expect(painel.locator('#periodo')).toContainText('Base de');
   // Emblema embutido no arquivo (data URI): aparece sem rede e também é o ícone da aba.
   await expect(painel.locator('.topo-emblema').locator('visible=true')).toBeVisible();
   expect(await painel.locator('.topo-emblema').locator('visible=true').evaluate((img) => img.src.startsWith('data:image/webp') && img.naturalWidth > 0)).toBe(true);

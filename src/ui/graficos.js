@@ -22,6 +22,7 @@ export function barras({ itens, formato, aoClicar, selecionado = null, rotuloSer
       class: `gb-linha${selecionado === item.id ? ' selecionada' : ''}${selecionado && selecionado !== item.id ? ' apagada' : ''}`,
       role: aoClicar ? null : 'listitem',
       type: aoClicar ? 'button' : null,
+      title: aoClicar ? 'Clique para filtrar' : null,
       tabindex: aoClicar ? null : '0',
       'aria-pressed': aoClicar ? String(selecionado === item.id) : null,
       'aria-label': `${item.rotulo}: ${formato(item.valor)}${rotuloSerie ? ` ${rotuloSerie}` : ''}`,
@@ -90,7 +91,7 @@ export function barrasEmpilhadas({ series, categorias, formato }) {
     const linha = el('div', {
       class: 'gb-linha', role: 'listitem', tabindex: '0',
       'aria-label': `${c.rotulo}: ${series.filter((s) => c.partes[s.id]).map((s) => `${s.rotulo} ${formato(c.partes[s.id])}`).join(', ')}`,
-    }, el('span', { class: 'gb-rotulo' }, c.rotulo), trilho);
+    }, el('span', { class: 'gb-rotulo', title: c.rotulo }, c.rotulo), trilho);
     ligarDica(linha, c.rotulo, () => series.filter((s) => c.partes[s.id])
       .map((s) => ({ valor: formato(c.partes[s.id]), rotulo: s.rotulo, cor: s.cor })));
     lista.append(linha);
@@ -105,7 +106,7 @@ export function barrasEmpilhadas({ series, categorias, formato }) {
 export function barraSegmentada(partes, titulo) {
   const total = partes.reduce((s, p) => s + p.valor, 0);
   const barra = el('span', {
-    class: 'segmentada', role: 'img', tabindex: '0',
+    class: 'segmentada', role: 'img',
     'aria-label': `${titulo}: ${partes.map((p) => `${p.rotulo} ${p.valor}`).join(', ')}`,
   }, partes.filter((p) => p.valor > 0).map((p) => el('span', { style: { flexGrow: String(p.valor), background: p.cor } })));
   if (total === 0) barra.classList.add('vazia');

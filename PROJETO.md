@@ -224,7 +224,7 @@ Exportação em todas: Excel e PDF (mesmo padrão do `giro-estoque`).
 ## 9. Fase 2 — telas do app (11 e 12/11/2026)
 - **Casca:** abas, filtros globais (Regional, Filial, Comprador, Prioridade, Contrato?; "Mês do pedido" só no Saving), Atualizar bases, Configuração, Imprimir (A4 deitado, filtros no topo), tema claro/escuro. Clicar em linha de regional/filial/comprador filtra tudo.
 - **Toda tabela:** ordena, pesquisa, pagina, exporta .xlsx. **Memória local:** última importação no IndexedDB; dias em aberto e SLA recalculados para hoje; nada sai do computador.
-- **Configuração** (filiais e compradores) salva no navegador, com "Restaurar padrão". SLA fixo: 30 dias úteis. Filial nova no de-para pede reimportar a Base.
+- **Configuração** (filiais e compradores) salva no navegador, com "Restaurar padrão". SLA fixo: 30 dias corridos. Filial nova no de-para pede reimportar a Base.
 - **Regional:** SCs em aberto, % no prazo, fora do prazo, média, mais antiga; SCs por faixa de dias; tabela por regional/filial; lista de itens. **Compradores:** pré-pedidos por comprador × regional (primeiro), SCs distintas por comprador × status. **Saving:** total, economia, % por filial, mês e comprador.
 - **Regras conferidas com a aba sc p Compr (12/11/2026):**
   - SCs por comprador × status: contagem distinta de "Solicitação de Compra"; "-" fora do de-para; Pendente sem "Selecionado por". Total Geral difere em 1 (linha vazia da Base).

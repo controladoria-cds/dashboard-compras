@@ -83,3 +83,6 @@ export function icone(nome, tamanho = 16) {
 
 let contador = 0;
 export const novoId = (prefixo = 'id') => `${prefixo}-${++contador}`;
+
+/** Texto para busca: sem acento e em minúsculas. */
+export const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

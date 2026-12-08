@@ -63,9 +63,13 @@ function ofsPorFilial(regs, status) {
   })).sort((a, b) => b.total - a.total || a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
 }
 
+// O app troca o aviso (main.js); o painel publicado não chama.
+let semFollowUp = 'Este painel foi gerado sem o Follow-Up.';
+export function entregaNoApp() { semFollowUp = 'Falta o Follow-Up.xlsx.'; }
+
 export function telaEntrega(ctx) {
   if (!ctx.followUp) {
-    return estadoVazio('Sem a base Follow-Up nesta versão. Importe o Follow-Up.xlsx em Atualizar bases; no painel, peça à equipe de Compras um painel novo.');
+    return estadoVazio(semFollowUp);
   }
   const regs = ctx.followUp;
   if (!regs.length) return estadoVazio('Nenhuma OF com os filtros atuais.', ctx);
@@ -84,8 +88,7 @@ export function telaEntrega(ctx) {
 
   const status = porStatus.map((s) => s.status);
   const grafico = bloco(
-    { titulo: 'OFs por status de entrega', subtitulo: 'OFs distintas. Clique numa barra para ver só as OFs desse status.',
-      ajuda: 'Uma OF com itens em status diferentes conta em cada um deles.' },
+    { titulo: 'OFs por status de entrega', ajuda: 'OF com itens em status diferentes conta em cada um deles.' },
     barras({
       itens: porStatus.map((s) => ({ id: s.status, rotulo: s.status, valor: s.ofs, cor: corDe(s.status), detalhe: [{ valor: fmt.inteiro(s.itens), rotulo: 'itens' }] })),
       formato: fmt.inteiro,
@@ -105,7 +108,7 @@ export function telaEntrega(ctx) {
   );
 
   const filiais = bloco(
-    { titulo: 'OFs por filial', subtitulo: 'OFs distintas por status de entrega.' },
+    { titulo: 'OFs por filial' },
     barrasEmpilhadas({
       series: status.map((s) => ({ id: s, rotulo: s, cor: corDe(s) })),
       categorias: ofsPorFilial(regs, status),
@@ -141,8 +144,7 @@ export function telaEntrega(ctx) {
   });
 
   const lista = bloco(
-    { titulo: 'Lista de OFs', subtitulo: 'Itens agrupados por SC e OF, do pedido mais antigo para o mais novo.',
-      ajuda: 'Pesquise por SC, OF, produto ou fornecedor.' },
+    { titulo: 'Lista de OFs' },
     el('div', { class: 'recortes' }, filtroStatus),
     tabela.elemento,
   );

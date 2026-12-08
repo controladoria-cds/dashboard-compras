@@ -70,7 +70,7 @@ export function telaAtendimento(ctx) {
     cartao({ icone: 'check', rotulo: 'SCs no prazo', valor: fmt.inteiro(resumo.scsNoPrazo), detalhe: `${fmt.pct(resumo.pctScsNoPrazo)} das SCs com prazo`, variacao: vs('scsNoPrazo', fmt.inteiro), serie: serieDe(ctx.historico, (p) => p.aberto.scsNoPrazo, resumo.scsNoPrazo) }),
     cartao({
       icone: 'alerta', rotulo: 'SCs fora do prazo', valor: fmt.inteiro(resumo.scsFora), tom: resumo.scsFora ? 'critico' : null,
-      detalhe: resumo.scsSemPrazo ? `${fmt.qtd(resumo.scsSemPrazo, 'SC', 'SCs')} sem prazo definido` : `Algum item com mais de ${PRAZO_SLA_DIAS} dias em aberto`,
+      detalhe: resumo.scsSemPrazo ? `${fmt.qtd(resumo.scsSemPrazo, 'SC', 'SCs')} sem prazo definido` : null,
       variacao: vs('scsFora', fmt.inteiro, 'menor'),
       serie: serieDe(ctx.historico, (p) => p.aberto.scsFora, resumo.scsFora),
     }),
@@ -107,8 +107,7 @@ export function telaAtendimento(ctx) {
   });
 
   return el('div', { class: 'tela' }, cartoes, bloco(
-    { titulo: 'Itens em aberto', subtitulo: 'Itens agrupados por SC, da mais antiga para a mais nova.',
-      ajuda: 'Pesquise por SC, produto, solicitante ou filial. Excel e “Copiar tabela” trazem um item por linha.' },
+    { titulo: 'Itens em aberto' },
     alternar,
     tabela.elemento,
   ));
