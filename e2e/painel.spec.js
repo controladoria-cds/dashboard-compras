@@ -7,7 +7,11 @@ import { gzipSync } from 'node:zlib';
 import { arquivoBase, arquivoFollowUp, arquivoContratos, COMPRADOR } from './ajuda/bases.js';
 import { abrirPasta, lerAbaInteira } from '../src/leitor/xlsx.js';
 
-const TELAS = ['Status', 'Entrega', 'Regional', 'Spend', 'Saving', 'Atendimento', 'Organograma'];
+const irParaMais = async (pg, nome) => {
+  await pg.locator('#aba-mais').click();
+  await pg.getByRole('menuitem', { name: nome, exact: true }).click();
+};
+const TELAS = ['Status', 'Regional', 'Spend', 'Saving', 'Mais▾'];
 const cartao = (raiz, rotulo) => raiz.locator('.tela > .cartoes > .cartao', { has: raiz.locator('.cartao-rotulo', { hasText: rotulo }) }).locator('.cartao-valor');
 
 async function gerarPainel(page, info) {
@@ -64,7 +68,7 @@ test('painel aberto como arquivo: telas públicas (sem Compradores), sem dados i
   await expect(janela).toBeHidden();
 
   // Atendimento: "Exportar Excel" baixa uma planilha do Excel com os itens em aberto, um por linha.
-  await painel.getByRole('tab', { name: 'Atendimento' }).click();
+  await irParaMais(painel, 'Atendimento');
   const [planilha] = await Promise.all([painel.waitForEvent('download'), painel.getByRole('button', { name: 'Exportar Excel' }).click()]);
   expect(planilha.suggestedFilename()).toBe('atendimento.xlsx');
   const pasta = await abrirPasta(new Blob([await readFile(await planilha.path())]));
@@ -76,7 +80,7 @@ test('painel aberto como arquivo: telas públicas (sem Compradores), sem dados i
 
   await painel.getByRole('tab', { name: 'Saving' }).click();
   await expect(cartao(painel, '% Saving')).toHaveText('10,00%');
-  await painel.getByRole('tab', { name: 'Entrega' }).click();
+  await irParaMais(painel, 'Entrega');
   await expect(cartao(painel, 'OFs não entregues')).toHaveText('1');
   await painel.getByRole('tab', { name: 'Status' }).click();
   await expect(cartao(painel, 'SCs no período')).toHaveText('3');
@@ -120,7 +124,7 @@ test('painel no quadro isolado do SharePoint: aviso, sem Exportar Excel e sem im
   await expect(quadro.locator('#aviso-quadro')).toBeVisible();
   await expect(quadro.locator('#acao-imprimir')).toBeHidden();
   await expect(quadro.getByRole('button', { name: 'Exportar Excel' })).toHaveCount(0);
-  await quadro.getByRole('tab', { name: 'Atendimento' }).click();
+  await irParaMais(quadro, 'Atendimento');
   await expect(quadro.getByRole('button', { name: 'Copiar tabela', exact: true })).toBeVisible();
   await expect(quadro.getByRole('button', { name: 'Exportar Excel' })).toHaveCount(0);
   await expect(quadro.getByRole('button', { name: 'Copiar tabela' }).first()).toBeVisible();

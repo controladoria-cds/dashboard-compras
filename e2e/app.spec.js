@@ -6,6 +6,10 @@ import { abrirPasta, lerAbaInteira } from '../src/leitor/xlsx.js';
 import { nomeProprio } from '../src/ui/formatos.js';
 
 /** Abre a tabela recolhida embaixo de um gráfico ("Ver tabela (N linhas)"). */
+const irParaMais = async (pg, nome) => {
+  await pg.locator('#aba-mais').click();
+  await pg.getByRole('menuitem', { name: nome, exact: true }).click();
+};
 const verTabela = (page, titulo) => page.locator('.bloco', { has: page.getByRole('heading', { name: titulo, exact: true }) })
   .getByRole('button', { name: /^Ver tabela/ }).click();
 
@@ -442,9 +446,9 @@ test('SCs por Comprador (com período De/Até) e Saving', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Saving por filial' }).locator('tbody tr').first()).toContainText(FILIAL_B.nome.trim());
 });
 
-test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', async ({ page }) => {
+test('abas: 5 à vista e Entrega, Atendimento e Organograma em "Mais"; Status, Spend, Atendimento e Organograma', async ({ page }) => {
   await importarBase(page);
-  await expect(page.getByRole('tab')).toHaveText(['Status', 'Entrega', 'Regional', 'SCs por Comprador', 'Spend', 'Saving', 'Atendimento', 'Organograma']);
+  await expect(page.getByRole('tab')).toHaveText(['Status', 'Regional', 'SCs por Comprador', 'Spend', 'Saving', 'Mais▾']);
   await expect(page.getByRole('tab', { name: 'Regional' })).toHaveAttribute('aria-selected', 'true'); // aba inicial
 
   await page.getByRole('tab', { name: 'Status' }).click();
@@ -475,7 +479,7 @@ test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', asyn
   await expect(spend.locator('tbody tr').first()).toContainText(FILIAL_B.nome.trim());
   await expect(spend.locator('tbody tr').first()).toContainText('100%');
 
-  await page.getByRole('tab', { name: 'Atendimento' }).click();
+  await irParaMais(page, 'Atendimento');
   await expect(valorDoCartao(page, 'Itens em aberto')).toHaveText('3');
   // Itens da mesma SC juntos: 2 SCs, 3 itens; a SC com 2 itens mostra o número só na 1ª linha.
   const atendimento = page.locator('.bloco', { hasText: 'Itens em aberto' });
@@ -500,7 +504,7 @@ test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', asyn
   await expect(page.getByRole('group', { name: 'Status Pré-Pedido' }).getByRole('button', { name: 'Outros' })).toHaveAttribute('aria-pressed', 'true');
   await expect(atendimento.locator('.tabela-contagem')).toHaveText('1 SC, 2 itens');
 
-  await page.getByRole('tab', { name: 'Organograma' }).click();
+  await irParaMais(page, 'Organograma');
   await expect(page.getByRole('heading', { name: "Organograma Suprimentos CD's" })).toBeVisible();
   await expect(page.locator('.org-no')).toHaveCount(8); // árvore: 4 líderes + 3 compradores + assessoria
   await expect(page.locator('.org-filiais')).toHaveCount(3);
@@ -516,7 +520,7 @@ test('abas na ordem da planilha; Status, Spend, Atendimento e Organograma', asyn
 
 test('Entrega: sem Follow-Up avisa; com Follow-Up mostra OFs por status', async ({ page }) => {
   await importarBase(page);
-  await page.getByRole('tab', { name: 'Entrega' }).click();
+  await irParaMais(page, 'Entrega');
   await expect(page.locator('.estado-vazio')).toContainText('Falta o Follow-Up.xlsx.');
 
   await page.locator('#acao-importar').click();
@@ -775,7 +779,7 @@ test('celular (390 px): topo baixo, abas numa linha com rolagem lateral, aba abe
   expect(new Set(topos).size).toBe(1); // uma linha só (antes: quatro)
   expect(await page.locator('.topo').evaluate(topo => topo.offsetHeight)).toBeLessThan(240);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.getByRole('tab', { name: 'Organograma' }).click();
+  await irParaMais(page, 'Organograma');
   const caixa = await page.locator('#abas').boundingBox();
   const aba = await page.getByRole('tab', { name: 'Organograma' }).boundingBox();
   expect(aba.x).toBeGreaterThanOrEqual(caixa.x - 1);
@@ -795,7 +799,7 @@ test('textos e cores: plural, cor por status nas barras, rótulos do Atendimento
   await page.locator('dialog').getByRole('button', { name: 'Fechar' }).last().click();
 
   // Plural: "1 item", nunca "1 itens".
-  await page.getByRole('tab', { name: 'Entrega' }).click();
+  await irParaMais(page, 'Entrega');
   await expect(page.locator('.cartao-detalhe', { hasText: /^1 item$/ }).first()).toBeVisible();
   await expect(page.locator('.cartao-detalhe', { hasText: /\b1 itens\b/ })).toHaveCount(0);
   // Barras de status na cor do status (a mesma do gráfico por filial e da tabela), não todas azuis.
@@ -812,7 +816,7 @@ test('textos e cores: plural, cor por status nas barras, rótulos do Atendimento
   await expect(lista.getByRole('button', { name: 'Compacta' })).toHaveCount(0);
 
   // Atendimento: cada grupo de botões com o nome à vista.
-  await page.getByRole('tab', { name: 'Atendimento' }).click();
+  await irParaMais(page, 'Atendimento');
   await expect(page.locator('.grupo-alternador-rotulo')).toHaveText(['SLA', 'Status Pré-Pedido']);
 
   // Spend: "Maior filial" mostra o nome da filial; a fatia vai no detalhe.

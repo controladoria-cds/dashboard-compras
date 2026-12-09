@@ -12,13 +12,13 @@ import { telaOrganograma } from './organograma.js';
 export const TELAS_PUBLICAS = [
   { id: 'status', rotulo: 'Status', desenhar: telaStatus },
   // Sem Follow-Up não há o que filtrar: a faixa some e a tela só avisa.
-  { id: 'entrega', rotulo: 'Entrega', desenhar: telaEntrega, semFiltros: (e) => !e.followUp },
+  { id: 'entrega', rotulo: 'Entrega', mais: true, desenhar: telaEntrega, semFiltros: (e) => !e.followUp },
   { id: 'regional', rotulo: 'Regional', desenhar: telaRegional },
   { id: 'spend', rotulo: 'Spend', desenhar: telaSpend },
   { id: 'saving', rotulo: 'Saving', desenhar: telaSaving },
-  { id: 'atendimento', rotulo: 'Atendimento', desenhar: telaAtendimento },
+  { id: 'atendimento', rotulo: 'Atendimento', mais: true, desenhar: telaAtendimento },
   // Sem filtros: a árvore não muda com eles (a faixa some nesta aba; pedido da equipe, 17/11/2026).
-  { id: 'organograma', rotulo: 'Organograma', desenhar: telaOrganograma, semFiltros: true },
+  { id: 'organograma', rotulo: 'Organograma', mais: true, desenhar: telaOrganograma, semFiltros: true },
 ];
 
 /** Zera os recortes locais das telas (ao trocar de bases). */

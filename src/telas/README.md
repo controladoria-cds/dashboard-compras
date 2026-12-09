@@ -2,7 +2,7 @@
 
 Cada tela recebe `ctx = { registros (já filtrados), followUp (Follow-Up já filtrado, ou null sem a base), filtrar(idFiltro, valor), redesenhar() }` e devolve um elemento. Conta nenhuma aqui: tudo vem de `../analise.js`.
 
-Telas públicas (vão também para o painel) ficam em `publicas.js`, na ordem das abas visíveis da planilha: Status, Entrega, Regional, Spend, Saving, Atendimento, Organograma. O app da equipe põe Compradores (interna) depois da Regional.
+Telas públicas (vão também para o painel) ficam em `publicas.js`, na ordem das abas visíveis da planilha: Status, Entrega, Regional, Spend, Saving, Atendimento, Organograma (Entrega, Atendimento e Organograma ficam em "Mais ▾", `mais: true`). O app da equipe põe Compradores (interna) depois da Regional.
 
 | Arquivo | Conteúdo |
 |---|---|

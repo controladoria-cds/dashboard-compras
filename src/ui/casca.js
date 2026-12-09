@@ -9,6 +9,7 @@ import { barraDeFiltros } from './filtros.js';
 import { aplicarFiltros, opcoesDosFiltros, FILTROS, filtroValeNaTela } from '../analise.js';
 import { salvarPreferencia, lerJson, salvarJson } from '../preferencias.js';
 import { diasUteis } from '../datas.js';
+import { ligarMenu } from './menu.js';
 
 /**
  * Dias úteis entre a execução do relatório no ME e hoje, sem contar o dia da execução
@@ -160,12 +161,43 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
     desenhar();
   }
 
+  // Telas com `mais: true` ficam atrás de uma aba "Mais" (no máximo 5 abas à vista). O painel do menu é
+  // fixo (position: fixed) porque a faixa de abas rola na horizontal no celular e cortaria uma lista solta.
+  const telasMais = telas.filter((t) => t.mais);
+  let botaoMais = null;
+  const painelMais = el('div', { class: 'menu-painel menu-abas', role: 'menu', 'aria-label': 'Mais telas', hidden: true });
+  if (telasMais.length) {
+    raiz.abas.after(painelMais);
+    botaoMais = el('button', {
+      type: 'button', role: 'tab', id: 'aba-mais', class: 'aba', 'aria-controls': raiz.conteudo.id,
+      onclick: () => {
+        const c = botaoMais.getBoundingClientRect();
+        painelMais.style.left = `${Math.max(8, Math.min(c.left, window.innerWidth - 200))}px`;
+        painelMais.style.top = `${c.bottom + 4}px`;
+      },
+    });
+    ligarMenu(botaoMais, painelMais);
+  }
+
   function desenharAbas() {
-    substituir(raiz.abas, telas.map((t) => el('button', {
-      type: 'button', role: 'tab', id: `aba-${t.id}`, 'aria-selected': String(estado.aba === t.id),
+    const aba = (t) => el('button', {
+      type: 'button', role: 'tab', id: `aba-${t.id}`, 'data-tela': t.id, 'aria-selected': String(estado.aba === t.id),
       'aria-controls': raiz.conteudo.id, tabindex: estado.aba === t.id ? '0' : '-1', class: 'aba',
       onclick: () => trocarAba(t.id),
-    }, t.rotulo)));
+    }, t.rotulo);
+    const botoes = telas.filter((t) => !t.mais).map(aba);
+    if (botaoMais) {
+      const aberta = telasMais.find((t) => t.id === estado.aba);
+      botaoMais.setAttribute('aria-selected', String(!!aberta));
+      botaoMais.tabIndex = aberta ? 0 : -1;
+      substituir(botaoMais, aberta ? aberta.rotulo : 'Mais', el('span', { class: 'menu-seta', 'aria-hidden': 'true' }, '▾'));
+      substituir(painelMais, telasMais.map((t) => el('button', {
+        type: 'button', role: 'menuitem', class: 'menu-item', 'aria-current': estado.aba === t.id ? 'page' : null,
+        onclick: () => trocarAba(t.id),
+      }, t.rotulo)));
+      botoes.push(botaoMais);
+    }
+    substituir(raiz.abas, botoes);
     // Abas com rolagem lateral (celular, topo compacto): a aba aberta fica à vista.
     const ativa = raiz.abas.querySelector('[aria-selected="true"]');
     if (ativa && raiz.abas.scrollWidth > raiz.abas.clientWidth) {
@@ -175,16 +207,18 @@ export function criarNavegador({ telas, raiz, abaInicial, telaVazia, aoTrocarAba
   }
 
   raiz.abas.addEventListener('keydown', (ev) => {
-    const i = telas.findIndex((t) => t.id === estado.aba);
+    const abas = [...raiz.abas.querySelectorAll('[role="tab"]')];
+    const i = abas.indexOf(document.activeElement);
     let j = null;
-    if (ev.key === 'ArrowRight') j = (i + 1) % telas.length;
-    else if (ev.key === 'ArrowLeft') j = (i + telas.length - 1) % telas.length;
+    if (ev.key === 'ArrowRight') j = (i + 1) % abas.length;
+    else if (ev.key === 'ArrowLeft') j = (i + abas.length - 1) % abas.length;
     else if (ev.key === 'Home') j = 0;
-    else if (ev.key === 'End') j = telas.length - 1;
-    if (j === null) return;
+    else if (ev.key === 'End') j = abas.length - 1;
+    if (j === null || i < 0) return;
     ev.preventDefault();
-    trocarAba(telas[j].id);
-    document.getElementById(`aba-${telas[j].id}`)?.focus();
+    const alvo = abas[j];
+    if (alvo.dataset.tela) trocarAba(alvo.dataset.tela); // a aba "Mais" só recebe o foco; seta para baixo ou Enter abrem a lista
+    document.getElementById(alvo.id)?.focus();
   });
 
   // semFiltros: true, ou função (estado) → boolean (ex.: Entrega sem Follow-Up: nada a filtrar).
