@@ -29,6 +29,12 @@ const rodapeSaving = (rotulo) => (linhas) => {
   return [rotulo, fmt.moedaCentavos(total), fmt.moedaCentavos(economia), fmt.pctFino(pctSaving(total, economia)), fmt.inteiro(somar(linhas, 'itensComSaving'))];
 };
 
+/** Título que diz a conclusão: o maior grupo e o quanto da economia ele tem (sem economia, o título genérico). */
+function tituloMaior(grupos, totalEconomia, rotulo, verbo, generico) {
+  const top = grupos.reduce((m, g) => (g.economia > (m?.economia ?? 0) ? g : m), null);
+  return top && totalEconomia > 0 ? `${rotulo(top)} ${verbo} ${fmt.pctFino(top.economia / totalEconomia)} da economia` : generico;
+}
+
 export function telaSaving(ctx) {
   const regs = ctx.registros;
   if (!regs.length) return estadoVazio('Nenhuma linha com os filtros atuais.', ctx);
@@ -46,7 +52,7 @@ export function telaSaving(ctx) {
   );
 
   const filiais = bloco(
-    { titulo: 'Saving por filial' },
+    { titulo: tituloMaior(porFilial, r.economia, (g) => g.chave, 'concentra', 'Saving por filial') },
     barras({
       itens: [...porFilial].sort((a, b) => b.economia - a.economia).map((g) => ({
         id: g.chave, rotulo: g.chave, valor: g.economia,
@@ -65,7 +71,7 @@ export function telaSaving(ctx) {
   );
 
   const meses = bloco(
-    { titulo: 'Saving por mês do pedido' },
+    { titulo: tituloMaior(porMes, r.economia, (g) => `Em ${rotuloMes(g.chave)}`, 'saiu', 'Saving por mês do pedido') },
     // Colunas, como Spend por mês: tempo da esquerda para a direita.
     porMes.length ? colunas({
       itens: porMes.map((g) => ({
@@ -85,7 +91,7 @@ export function telaSaving(ctx) {
   );
 
   const compradores = bloco(
-    { titulo: 'Saving por comprador' },
+    { titulo: tituloMaior(porComprador, r.economia, (g) => g.chave, 'responde por', 'Saving por comprador') },
     criarTabela({
       titulo: 'Saving por comprador', linhas: porComprador, pesquisa: false, ordem: { coluna: 'economia', desc: true },
       nomeArquivo: 'saving-por-comprador.csv', colunas: colunasSaving('Comprador'), rodape: rodapeSaving('Total geral'),

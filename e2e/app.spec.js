@@ -28,11 +28,11 @@ test('cartões mostram a variação desde a base de outro dia (e lembram ao reca
   await page.locator('dialog').getByRole('button', { name: 'Fechar' }).last().click();
   await expect(valorDoCartao(page, 'SCs em aberto')).toHaveText('2');
   const variacao = (rotulo) => page.locator('.cartao', { has: page.locator('.cartao-rotulo', { hasText: rotulo }) }).locator('.cartao-variacao');
-  await expect(variacao('SCs em aberto')).toHaveText('▼ −1 desde 10/11');
+  await expect(variacao('SCs em aberto')).toHaveText('−1 desde 10/11');
   await expect(variacao('SCs em aberto')).toHaveClass(/variacao-melhor/);
-  await expect(variacao('SCs fora do prazo')).toHaveText('▼ −1 desde 10/11');
+  await expect(variacao('SCs fora do prazo')).toHaveText('−1 desde 10/11');
   await page.reload();
-  await expect(variacao('SCs em aberto')).toHaveText('▼ −1 desde 10/11');
+  await expect(variacao('SCs em aberto')).toHaveText('−1 desde 10/11');
 });
 
 test('detalhe da SC ao clicar, densidade compacta e comparação de períodos', async ({ page }) => {
@@ -438,7 +438,7 @@ test('SCs por Comprador (com período De/Até) e Saving', async ({ page }) => {
   const economia = page.locator('.tela > .cartoes > .cartao', { has: page.locator('.cartao-rotulo', { hasText: /^Economia$/ }) });
   await expect(economia.locator('.cartao-detalhe')).toHaveText(/R\$\s100,00/);
   await expect(valorDoCartao(page, '% Saving')).toHaveText('10,00%');
-  await verTabela(page, 'Saving por filial');
+  await verTabela(page, / concentra .* da economia/);
   await expect(page.getByRole('table', { name: 'Saving por filial' }).locator('tbody tr').first()).toContainText(FILIAL_B.nome.trim());
 });
 
