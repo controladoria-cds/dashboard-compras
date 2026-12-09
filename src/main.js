@@ -6,7 +6,6 @@
 import { atualizarConfigSalva } from './config/index.js';
 import { hojeSerie, formatarSerie } from './datas.js';
 import { lerConfig } from './memoria.js';
-import { ligarMigracao } from './migrar.js';
 import { criarBases } from './bases.js';
 import { filialAjustadaDoContrato } from './contratos/dados.js';
 import { abrirContratos } from './telas/contratos.js';
@@ -193,7 +192,6 @@ ligarImpressao(document.getElementById('acao-imprimir'));
 aplicarMarca();
 ligarTopoCompacto();
 ligarTema(document.getElementById('acao-tema'));
-ligarMigracao(document.getElementById('acao-migrar'));
 
 // Virou o dia com a página aberta: recalcula dias em aberto e SLA.
 document.addEventListener('visibilitychange', () => {
