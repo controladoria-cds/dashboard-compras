@@ -3,7 +3,7 @@
 import { PRAZO_SLA_DIAS } from '../regras.js';
 import { el, icone } from '../ui/dom.js';
 import { estaAtendida, marcarAtendida } from '../atendidas.js';
-import { cartao, linhaDeCartoes, bloco, comparar, pontos, serieDe, estadoVazio } from '../ui/cartoes.js';
+import { cartao, linhaDeCartoes, bloco, comparar, pontos, estadoVazio } from '../ui/cartoes.js';
 import { barras, barraSegmentada } from '../ui/graficos.js';
 import { criarTabela } from '../ui/tabela.js';
 import { cliqueDeDetalhe } from '../ui/detalhe.js';
@@ -108,21 +108,19 @@ export function telaRegional(ctx) {
   const cartoes = linhaDeCartoes(
     // Sem as SCs em pré-pedido (pedido da equipe, 19/11/2026); o resto da tela segue com todas as em aberto.
     // O rótulo diz isso e o detalhe traz o total, para bater com a tabela, a lista e a tela Status (32 = 16 + 16).
-    cartao({ icone: 'documento', rotulo: 'SCs em aberto sem pré-pedido', valor: fmt.inteiro(resumo.scsSemPre), detalhe: `de ${fmt.inteiro(resumo.scs)} em aberto; ${soPre ? `${fmt.inteiro(soPre)} só em pré-pedido` : 'nenhuma em pré-pedido'}`, variacao: vs('scsSemPre', fmt.inteiro, 'menor'), serie: serieDe(ctx.historico, (p) => p.aberto.scsSemPre, resumo.scsSemPre) }),
+    cartao({ icone: 'documento', rotulo: 'SCs em aberto sem pré-pedido', valor: fmt.inteiro(resumo.scsSemPre), detalhe: `de ${fmt.inteiro(resumo.scs)} em aberto; ${soPre ? `${fmt.inteiro(soPre)} só em pré-pedido` : 'nenhuma em pré-pedido'}`, variacao: vs('scsSemPre', fmt.inteiro, 'menor') }),
     // SLA conta SCs, como o Atendimento (SC fora = algum item fora).
     cartao({
       icone: 'check', rotulo: 'SLA no prazo', valor: fmt.pct(resumo.pctScsNoPrazo),
       detalhe: `${fmt.qtd(resumo.scsNoPrazo, 'SC', 'SCs')} no prazo, ${fmt.inteiro(resumo.scsFora)} fora`,
       variacao: vs('pctScsNoPrazo', pontos, 'maior'),
-      serie: serieDe(ctx.historico, (p) => p.aberto.pctScsNoPrazo, resumo.pctScsNoPrazo),
     }),
     cartao({
       icone: 'alerta', rotulo: 'SCs fora do prazo', valor: fmt.inteiro(resumo.scsFora), tom: resumo.scsFora ? 'critico' : null,
       detalhe: `${fmt.qtd(resumo.fora, 'item', 'itens')} com mais de ${PRAZO_SLA_DIAS} dias em aberto${resumo.scsSemPrazo ? `; ${fmt.qtd(resumo.scsSemPrazo, 'SC', 'SCs')} sem prazo` : ''}`,
       variacao: vs('scsFora', fmt.inteiro, 'menor'),
-      serie: serieDe(ctx.historico, (p) => p.aberto.scsFora, resumo.scsFora),
     }),
-    cartao({ icone: 'relogio', rotulo: 'Média de dias em aberto', valor: fmt.decimal(resumo.mediaDias), detalhe: `Mais antiga: ${fmt.inteiro(resumo.maxDias)} dias`, variacao: vs('mediaDias', fmt.decimal, 'menor'), serie: serieDe(ctx.historico, (p) => p.aberto.mediaDias, resumo.mediaDias) }),
+    cartao({ icone: 'relogio', rotulo: 'Média de dias em aberto', valor: fmt.decimal(resumo.mediaDias), detalhe: `Mais antiga: ${fmt.inteiro(resumo.maxDias)} dias`, variacao: vs('mediaDias', fmt.decimal, 'menor') }),
   );
 
   const faixas = porFaixaDeDias(abertos);

@@ -1,7 +1,7 @@
 // Tela Status: todas as SCs do período (abertas, em pedido e canceladas) por status.
 // Substitui a aba "Status" da planilha antiga (tabela dinâmica SC > Status > Produto > ...).
 import { el } from '../ui/dom.js';
-import { cartao, linhaDeCartoes, bloco, comparar, serieDe, estadoVazio } from '../ui/cartoes.js';
+import { cartao, linhaDeCartoes, bloco, comparar, estadoVazio } from '../ui/cartoes.js';
 import { barras } from '../ui/graficos.js';
 import { criarTabela } from '../ui/tabela.js';
 import { cliqueDeDetalhe } from '../ui/detalhe.js';
@@ -43,10 +43,10 @@ export function telaStatus(ctx) {
   const cartoes = linhaDeCartoes(
     // Período do relatório do ME no cartão (pedido da equipe, 13/11/2026).
     // Datas na linha de baixo (17/11/2026): no rótulo elas quebravam a linha do cartão.
-    cartao({ icone: 'relogio', rotulo: 'SCs em aberto', valor: fmt.inteiro(resumo.abertas), variacao: vs('abertas', fmt.inteiro, 'menor'), serie: serieDe(ctx.historico, (p) => p.status.abertas, resumo.abertas) }),
-    cartao({ icone: 'documento', rotulo: 'SCs no período', valor: fmt.inteiro(resumo.scs), detalhe: `${fmt.qtd(resumo.itens, 'item', 'itens')}${ctx.periodo ? ` · ${formatarSerie(ctx.periodo.inicio)} a ${formatarSerie(ctx.periodo.fim)}` : ''}`, variacao: vs('scs', fmt.inteiro), serie: serieDe(ctx.historico, (p) => p.status.scs, resumo.scs) }),
-    cartao({ icone: 'carrinho', rotulo: 'SCs em pedido', valor: fmt.inteiro(resumo.emPedido), variacao: vs('emPedido', fmt.inteiro), serie: serieDe(ctx.historico, (p) => p.status.emPedido, resumo.emPedido) }),
-    cartao({ icone: 'cancelado', rotulo: 'SCs canceladas', valor: fmt.inteiro(resumo.canceladas), variacao: vs('canceladas', fmt.inteiro), serie: serieDe(ctx.historico, (p) => p.status.canceladas, resumo.canceladas) }),
+    cartao({ icone: 'relogio', rotulo: 'SCs em aberto', valor: fmt.inteiro(resumo.abertas), variacao: vs('abertas', fmt.inteiro, 'menor') }),
+    cartao({ icone: 'documento', rotulo: 'SCs no período', valor: fmt.inteiro(resumo.scs), detalhe: `${fmt.qtd(resumo.itens, 'item', 'itens')}${ctx.periodo ? ` · ${formatarSerie(ctx.periodo.inicio)} a ${formatarSerie(ctx.periodo.fim)}` : ''}`, variacao: vs('scs', fmt.inteiro) }),
+    cartao({ icone: 'carrinho', rotulo: 'SCs em pedido', valor: fmt.inteiro(resumo.emPedido), variacao: vs('emPedido', fmt.inteiro) }),
+    cartao({ icone: 'cancelado', rotulo: 'SCs canceladas', valor: fmt.inteiro(resumo.canceladas), variacao: vs('canceladas', fmt.inteiro) }),
   );
 
   // Status marcado que os filtros globais zeraram continua na lista (com 0) para poder desmarcar.

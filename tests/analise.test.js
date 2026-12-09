@@ -12,7 +12,7 @@ import { validarConfig, lerConfigExportada } from '../src/telas/configuracao.js'
 import { criarConfig, CONFIG_PADRAO } from '../src/config/index.js';
 import { calcularLinhaBase } from '../src/regras.js';
 import { serie } from '../src/datas.js';
-import { variacao, variacaoRelativa, comparar, pontos, serieDe } from '../src/ui/cartoes.js';
+import { variacao, variacaoRelativa, comparar, pontos } from '../src/ui/cartoes.js';
 import { diasDesdeABase } from '../src/ui/casca.js';
 
 /** Registro já calculado, só com os campos que as telas usam. */
@@ -290,7 +290,7 @@ test('resumoStatus: SCs distintas no período, em aberto, em pedido e canceladas
 test('variacao: sinal no texto, tom pelo lado melhor, igual e sem base anterior', () => {
   const inteiro = (n) => String(n);
   assert.deepEqual(variacao({ atual: 47, anterior: 42, rotulo: '10/11', formato: inteiro, melhor: 'menor' }),
-    { seta: '▲', texto: '+5 desde 10/11', tom: 'pior', rotulo: '10/11', ligacao: 'desde' });
+    { texto: '+5 desde 10/11', tom: 'pior', rotulo: '10/11', ligacao: 'desde' });
   assert.equal(variacao({ atual: 40, anterior: 42, rotulo: '10/11', formato: inteiro, melhor: 'menor' }).tom, 'melhor');
   assert.equal(variacao({ atual: 40, anterior: 42, rotulo: '10/11', formato: inteiro }).texto, '−2 desde 10/11');
   assert.equal(variacao({ atual: 40, anterior: 42, rotulo: '10/11', formato: inteiro }).tom, 'neutro');
@@ -334,9 +334,6 @@ test('histórico dos mini gráficos: um ponto por dia, em ordem, no máximo 30; 
   h = juntarAoHistorico(h, { dia: 20, v: 99 });
   assert.equal(h.filter((p) => p.dia === 20).length, 1);
   assert.equal(h.find((p) => p.dia === 20).v, 99);
-  assert.deepEqual(serieDe([{ v: 1 }, { v: 2 }], (p) => p.v, 3), [1, 2, 3]);
-  assert.equal(serieDe(null, (p) => p.v, 3), null);
-  assert.equal(serieDe([], (p) => p.v, 3), null);
 });
 
 test('variacaoRelativa: % do anterior, ligação "x", sem base = null', () => {

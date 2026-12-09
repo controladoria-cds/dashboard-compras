@@ -8,20 +8,17 @@ import { ligarDicaTexto } from './dica.js';
  * tom: 'bom' | 'alerta' | 'critico' | null — sempre acompanhado de texto, nunca só a cor.
  * variacao: resultado de `variacao()` (linha "+5 desde 10/11") ou null.
  * icone: nome de um ícone de `dom.js` (decorativo, no canto; a cor acompanha o tom).
- * serie: valores das últimas bases (o último é o atual) para o mini gráfico; decorativo (os números
- * estão no cartão e na variação).
  */
-export function cartao({ rotulo, valor, detalhe = null, tom = null, variacao: v = null, icone = null, serie = null, valorTexto = false, ajuda = null }) {
+export function cartao({ rotulo, valor, detalhe = null, tom = null, variacao: v = null, icone = null, valorTexto = false, ajuda = null }) {
   return el('div', { class: `cartao${tom ? ` cartao-${tom}` : ''}` },
     el('div', { class: 'cartao-topo' },
       el('div', { class: 'cartao-rotulo' }, rotulo),
       ajuda ? botaoDeAjuda(rotulo, ajuda) : null,
       icone ? el('span', { class: 'cartao-icone' }, desenharIcone(icone, 18)) : null),
     el('div', { class: `cartao-valor${valorTexto ? ' cartao-valor-texto' : ''}`, title: valorTexto ? valor : null }, valor),
-    serie ? miniGrafico(serie) : null,
     detalhe ? el('div', { class: 'cartao-detalhe' }, detalhe) : null,
     v ? el('div', { class: `cartao-variacao variacao-${v.tom}`, title: v.ligacao === 'x' ? `Comparado com ${v.rotulo}` : `Comparado com a base do ME de ${v.rotulo}` },
-      el('span', { 'aria-hidden': 'true' }, v.seta), ` ${v.texto}`) : null);
+      v.texto) : null);
 }
 
 /**
@@ -32,36 +29,9 @@ export function cartao({ rotulo, valor, detalhe = null, tom = null, variacao: v 
 export function variacao({ atual, anterior, rotulo, formato, melhor = null, ligacao = 'desde' }) {
   if (atual === null || atual === undefined || anterior === null || anterior === undefined || !rotulo) return null;
   const dif = atual - anterior;
-  if (Math.abs(dif) < 1e-9) return { seta: '=', texto: `igual a ${rotulo}`, tom: 'neutro', rotulo, ligacao };
+  if (Math.abs(dif) < 1e-9) return { texto: `igual a ${rotulo}`, tom: 'neutro', rotulo, ligacao };
   const tom = !melhor ? 'neutro' : ((dif < 0) === (melhor === 'menor') ? 'melhor' : 'pior');
-  return { seta: dif > 0 ? '▲' : '▼', texto: `${dif > 0 ? '+' : '−'}${formato(Math.abs(dif))} ${ligacao} ${rotulo}`, tom, rotulo, ligacao };
-}
-
-/** Linha fina com os valores das últimas bases (SVG decorativo, escala do menor ao maior). */
-function miniGrafico(valores) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const L = 120;
-  const A = 24;
-  const min = Math.min(...valores);
-  const amplitude = Math.max(...valores) - min || 1;
-  const pontos = valores.map((v, i) => `${(i / (valores.length - 1)) * L},${A - 2 - ((v - min) / amplitude) * (A - 4)}`).join(' ');
-  for (const [a, x] of Object.entries({ viewBox: `0 0 ${L} ${A}`, preserveAspectRatio: 'none', class: 'cartao-serie', 'aria-hidden': 'true' })) svg.setAttribute(a, x);
-  const linha = document.createElementNS(ns, 'polyline');
-  linha.setAttribute('points', pontos);
-  linha.setAttribute('vector-effect', 'non-scaling-stroke');
-  svg.append(linha);
-  return svg;
-}
-
-/**
- * Valores do mini gráfico: pontos do histórico (bases de dias anteriores) + o valor atual.
- * Menos de 2 pontos (ou com filtro: historico null) = sem gráfico.
- */
-export function serieDe(historico, campo, atual) {
-  if (!historico?.length || atual === null || atual === undefined) return null;
-  const valores = historico.map(campo).filter((v) => typeof v === 'number' && Number.isFinite(v));
-  return valores.length ? [...valores, atual] : null;
+  return { texto: `${dif > 0 ? '+' : '−'}${formato(Math.abs(dif))} ${ligacao} ${rotulo}`, tom, rotulo, ligacao };
 }
 
 /** Atalho das telas: comparar(ctx.anteriores?.rotulo, resumo, resumoAnterior)('campo', formato, melhor). */
